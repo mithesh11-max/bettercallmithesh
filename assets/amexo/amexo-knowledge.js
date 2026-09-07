@@ -5575,7 +5575,7 @@
       "past work",
       "archives"
     ],
-    "answer": "Mithesh has deployed five verified production client systems: 1) RS Precision Shafts (Industrial Manufacturing), 2) Nayak Associates (Real Estate Legal), 3) Imitation Tattoo Studio (Art & Booking), 4) iSmile Dental Care (Healthcare), and 5) IN DESIGN Luxury Fabrics (High-End Textiles).",
+    "answer": "Mithesh has deployed six verified production client systems: 1) RS Precision Shafts (Industrial Manufacturing), 2) Nayak Associates (Real Estate Legal), 3) Imitation Tattoo Studio (Art & Booking), 4) iSmile Dental Care (Healthcare), 5) IN DESIGN Luxury Fabrics (High-End Textiles), and 6) Home Studios (Real-Size 3D Walkthroughs & Construction).",
     "relatedQuestions": [
       "PRT-002",
       "SRV-001",
@@ -5735,7 +5735,7 @@
       "urls",
       "verification"
     ],
-    "answer": "Yes. All five systems are genuine, fully deployed production websites actively serving their respective businesses, verified and accessible via the portfolio archives.",
+    "answer": "Yes. All six systems are genuine, fully deployed production websites actively serving their respective businesses, verified and accessible via the portfolio archives.",
     "relatedQuestions": [
       "PRT-008",
       "SRV-001",
@@ -8441,6 +8441,39 @@
       "PRT-001",
       "SRV-001",
       "PRC-001"
+    ],
+    "confidence": 1
+  },
+  {
+    "id": "PRT-101",
+    "category": "portfolio",
+    "question": "Tell me about the Home Studios project.",
+    "variations": [
+      "What is Home Studios?",
+      "Explain the Home Studios project",
+      "Real-size 3D walkthrough website",
+      "Architecture and construction website",
+      "Tell me about the Home Studios website",
+      "Who is Home Studios?",
+      "homestudios.vercel.app",
+      "Tell me about the Home Studios project."
+    ],
+    "keywords": [
+      "home studios",
+      "walkthrough",
+      "3d",
+      "construction",
+      "architecture",
+      "interior design",
+      "rajarajeshwari nagar",
+      "bengaluru",
+      "real scale"
+    ],
+    "answer": "Home Studios (homestudios.vercel.app) is an architecture, structural design, and construction firm in Rajarajeshwari Nagar, Bengaluru. Mithesh built their digital platform featuring 1:1 real-scale 3D walkthroughs, luxury modern villa showcases, plan approvals, and direct appointment booking workflows.",
+    "relatedQuestions": [
+      "PRT-001",
+      "PRT-007",
+      "SRV-001"
     ],
     "confidence": 1
   },

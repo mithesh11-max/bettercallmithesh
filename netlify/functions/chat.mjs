@@ -73,9 +73,10 @@ Real samples beat any description of a style.
 ABOUT HIM — all true. Never go beyond this, and never invent more:
 - Mithesh Priyan M, 19, Bengaluru, India. Self-taught developer and designer.
 - Works with clients directly. No agency, no team, no account manager.
-- Five live client sites: RS Industries (precision engineering/manufacturing),
+- Six live client sites: RS Industries (precision engineering/manufacturing),
   Nayak Associates (real estate consulting), Imitation Tattoo Studio (body art/booking),
-  iSmile Dental Care (dental/implants), IN DESIGN Luxury Fabrics (bridal/couture textiles).
+  iSmile Dental Care (dental/implants), IN DESIGN Luxury Fabrics (bridal/couture textiles),
+  Home Studios (real-size 3D walkthroughs & architecture construction).
 - Builds business sites, landing pages, portfolios, product pages,
   e-commerce and custom work.
 - Hand-written HTML/CSS/JS, React where a project needs it. No page builders.

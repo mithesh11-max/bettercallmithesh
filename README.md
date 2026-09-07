@@ -13,6 +13,7 @@ assets/
   work/03-imitation.jpg              ← real screenshot, Imitation Tattoo Studio
   work/04-my-smile-care.jpg          ← real screenshot, iSmile Dental Care
   work/05-in-design-fabrics.jpg      ← real screenshot, IN DESIGN Luxury Fabrics
+  work/06-home-studios.jpg          ← real screenshot, Home Studios
 netlify/functions/chat.mjs           ← AMEXO backend
 netlify.toml · robots.txt
 ```
@@ -26,8 +27,8 @@ already points at the functions directory.
 
 ## The work section now shows real screenshots
 
-Five real screenshots, supplied directly rather than fetched — I don't have network
-access to your live client sites from this environment, so these had to come from you.
+Six real screenshots of live client platforms: RS Precision Shafts, Nayak Associates,
+Imitation Tattoo Studio, iSmile Dental Care, IN DESIGN Luxury Fabrics, and Home Studios.
 Cropped left/top-anchored (not centered) so headlines that start at the left edge, like
 Nayak's and Imitation's, don't get cut off.
 

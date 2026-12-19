@@ -1,169 +1,147 @@
 # Mithesh Priyan M — Portfolio
 
-A single-page site — header, sections stacked top to bottom, footer. No video, no
-pinned/fixed backdrop, no scroll-linked motion. Plain HTML/CSS/JS, no build step,
-no framework.
+Editorial, motion-led portfolio for **Mithesh Priyan M**, independent creative web developer based in Bengaluru, India.
 
-```
-index.html
-assets/
-  portrait.jpg
-  work/01-rs-precision-shafts.jpg   ← real screenshot, RS Industries
-  work/02-nayak-associates.jpg       ← real screenshot, Nayak Associates
-  work/03-imitation.jpg              ← real screenshot, Imitation Tattoo Studio
-  work/04-my-smile-care.jpg          ← real screenshot, iSmile Dental Care
-  work/05-in-design-fabrics.jpg      ← real screenshot, IN DESIGN Luxury Fabrics
-  work/06-home-studios.jpg          ← real screenshot, Home Studios
-netlify/functions/chat.mjs           ← AMEXO backend
-netlify.toml · robots.txt
-```
-
-## Deploy
-
-Drag the folder onto app.netlify.com/drop, or connect the repo. `netlify.toml`
-already points at the functions directory.
+Built with **React 19 + Vite 6 + TypeScript**, **Tailwind CSS v4**, **Framer Motion**, **GSAP ScrollTrigger** and **lucide-react**. Warm paper-and-ink art direction with a vermilion accent, Satoshi display typography, Instrument Serif italic accents, Inter body copy and JetBrains Mono metadata.
 
 ---
 
-## The work section now shows real screenshots
+## Quick start
 
-Six real screenshots of live client platforms: RS Precision Shafts, Nayak Associates,
-Imitation Tattoo Studio, iSmile Dental Care, IN DESIGN Luxury Fabrics, and Home Studios.
-Cropped left/top-anchored (not centered) so headlines that start at the left edge, like
-Nayak's and Imitation's, don't get cut off.
+```bash
+npm install
+npm run dev       # local dev server (Vite)
+npm run build     # tsc -b && vite build → dist/
+npm run preview   # preview the production build
+```
 
-**Two things got corrected while placing them, because the screenshots showed the real
-site content clearly enough to check against:**
-
-- "Imitation" was categorized as Brand · Retail. The real site is **Imitation Tattoo
-  Studio** — a body art studio. Category, tags and every mention in AMEXO's knowledge
-  (both the offline answers and the online system prompt) now say that.
-- "My Smile Care" doesn't match what the site displays. The real brand is **iSmile
-  Dental Care & Implant Centre**. Same corrections applied everywhere.
-- "RS Precision Shafts" is now "**RS Industries**", matching the site's own logo —
-  "precision shafts" was the domain slug, not necessarily the display name.
-
-If any of these three should go back to how they were, or if I've misread the intent
-behind any of the five screenshots, easy to fix — the display name, category and
-search tags for each project all live together in `const PROJECTS` near the top of
-the script section in `index.html`.
-
-Adding a sixth project later: same pattern. Add an entry to `PROJECTS`, drop a
-screenshot at the path you gave it. If the file's missing, that card just shows its
-drawn placeholder — nothing breaks either way.
+> On Windows PowerShell where `npm` may be blocked by the execution policy, use `npm.cmd run build` etc.
 
 ---
 
-## AMEXO — what changed, and an honest note on the document you sent
+## Structure
 
-You sent a 90-section spec for turning AMEXO into a full AI product: user accounts,
-authentication, a database, multi-tenant "Projects," cross-device memory, an admin
-panel, voice architecture, usage billing tiers. I didn't build any of that
-infrastructure, and I want to be direct about why rather than quietly skip it.
+```
+index.html                      Fonts, meta/OG tags, JSON-LD, favicon, noscript
+public/assets/
+  portrait.jpg                  About portrait (genuine photo)
+  work/01-rs-precision-shafts.jpg
+  work/02-nayak-associates.jpg
+  work/03-imitation.jpg
+  work/04-my-smile-care.jpg
+  work/05-in-design-fabrics.jpg
+  work/06-home-studios.jpg      Genuine screenshots of shipped client platforms
+netlify/functions/chat.mjs      Server-side AMEXO AI endpoint (SSE)
+netlify.toml                    Netlify build, publish & cache headers
+src/
+  App.tsx                       Composition, preloader gating, skip link, MotionConfig
+  index.css                     Tailwind v4 @theme tokens, custom utilities, reduced-motion rules
+  lib/motion.ts                 Shared easings, springs and variants
+  data/
+    portfolioData.ts            Contact routing, nav, projects, services, process, pricing
+    amexoKnowledge.ts           AMEXO starter prompts & portfolio fallback matcher
+  components/
+    Preloader · Navbar · Hero · HeroSculpture · About · Work · Capabilities
+    Process · Pricing · AmexoSection · AmexoChat · AmexoLauncher · MarkdownMessage · Connect · Footer
+    SplitReveal · ScrollWords · RevealImage · MagneticButton · CustomCursor
+    SectionLabel · RotatingBadge · Asterisk
+```
 
-**None of it exists here to build on.** This is one static HTML file and one
-serverless function — no framework, no database, no auth layer. The document itself
-says "inspect the existing database schema" and "preserve the existing admin panel";
-inspecting honestly turns up neither. Building fake versions of accounts, memory, or
-multi-tenant projects would violate that same document's own core rule — "no fake
-features, no buttons that do nothing." Building *real* versions means standing up a
-database and an auth provider for what is currently a free portfolio site, which is
-an infrastructure decision worth making deliberately, not one to back into by scope-
-creeping a chat widget.
+---
 
-**What I did instead:** pulled every piece of that document that's genuinely
-achievable within a static site plus one function, and implemented those for real,
-tested, not stubbed.
+## Page composition
 
-### Built, real, and tested
+| # | Section | Tone | Highlights |
+|---|---------|------|------------|
+| — | Preloader | Paper | Masked name reveal, real load/font readiness, clip-path curtain lift (skipped under reduced motion) |
+| 00 | Hero | Paper | Pointer-reactive orbital canvas sculpture, oversized masked headline, ticker seam |
+| 01 | About | Paper | `ScrollWords` statement, metadata ledger, sticky parallax portrait, rotating badge |
+| 02 | Work | Ink | Six-project editorial index, alternating layouts, cinematic image reveals, real destination links |
+| 03 | Capabilities | Paper | Six interactive discipline rows + desktop sticky "specimen" preview panel |
+| 04 | Process | Ink | GSAP ScrollTrigger drawn progress line (horizontal on desktop, vertical on mobile) with live current-stage readout |
+| 05 | Pricing | Paper | Three packages, count-up INR pricing, WhatsApp CTAs with prefilled package message |
+| 06 | AMEXO | Ink | General-purpose AI chat with streamed Markdown answers, plus a floating bottom-right launcher |
+| 07 | Contact | Ink | Email copy micro-interaction, phone, WhatsApp, live IST clock, next-step card |
+| — | Footer | Ink | Section/direct link grids, giant masked wordmark, back-to-top |
 
-| Feature | What's actually happening |
-|---|---|
-| **Streaming responses** | Real token-by-token streaming from both providers via Server-Sent Events. Verified with a genuinely delayed test server, not just a mocked instant response — confirmed the UI renders incrementally rather than waiting for the full reply. |
-| **Stop generation** | A real `AbortController` cancels the in-flight request. Confirmed the text stops growing the moment you click Stop, not just that the button disappears. |
-| **Copy / Regenerate** | Copy uses the real Clipboard API. Regenerate re-sends the same request and replaces the answer in place — checked it doesn't duplicate the message or drift out of sync with the saved history. |
-| **Real web search** | Anthropic's actual server-side `web_search` tool (`web_search_20250305`) — a genuine, current, documented Anthropic API feature, checked against Anthropic's own docs before wiring it in rather than assumed from memory. Claude decides for itself when a question needs it; when it does, a real "Searching the web…" status shows and real, clickable sources are attached to the answer. **This has a real cost** — roughly $10 per 1,000 searches on top of normal token usage — so it's default-on but a one-line env var (`ENABLE_WEB_SEARCH=false`) turns it off if you'd rather not risk the bill. |
-| **Image upload (vision)** | A real photo or screenshot is sent as an actual image content block to a vision-capable model — not described in words, not faked. Works with both providers. |
-| **Text file upload** | `.txt`/`.md` files are read client-side and their real, actual content is included in the message — not a placeholder claiming the file was read. |
-| **Voice input** | The real Web Speech API. The mic button only appears in browsers that actually support it (Chrome, Edge) — hidden entirely elsewhere rather than shown as a dead button in Safari or Firefox. |
-| **Conversation persistence** | Real, but honestly scoped: `localStorage` on the visitor's own browser, so a conversation survives a reload on the same device. This is *not* a cross-device account system — it doesn't survive a new browser or a different phone, and it never claims to. A visible Clear button wipes it. |
-| **Hallucination guardrails** | The system prompt now explicitly forbids AMEXO from claiming it searched, read a file, or looked at an image unless that actually happened this turn — directly matching section 42 of your document, and now actually true given the capabilities above are real. |
+`App` applies adaptive navigation theming via `data-nav-theme` sections, a full-screen mobile/tablet menu (scroll lock, `inert` background, Escape close, focus restore), and `MotionConfig reducedMotion="user"`.
 
-### Deliberately not built, and why
+---
 
-| Not built | Why |
-|---|---|
-| User accounts / authentication | No backend to hold them. A real implementation needs a database and an auth provider — a genuine infrastructure decision, not a quick add to a static site. |
-| Cross-device memory, multi-tenant "Projects" | Same reason — these are database-backed concepts. `localStorage` conversation persistence covers the honest, achievable version of "remembers your conversation." |
-| Admin panel / usage analytics dashboard | Nothing exists to observe — there's no backend collecting this data yet. |
-| PDF / DOCX / XLSX parsing | Needs a real parsing library and, for anything past a page or two, a proper chunking/retrieval strategy. A genuine feature, not a quick add — plain text and images both work today as the honest subset. |
-| Web search on the OpenAI path | OpenAI's equivalent lives on a different API shape (the Responses API, not Chat Completions) than what this backend uses. Wiring it in without a real key to test against risked shipping something that looks like it works and doesn't. Anthropic's path has real search; OpenAI's doesn't, until this is worth doing properly. |
-| Read-aloud (text-to-speech) | Voice *input* is real and shipped. Output was left out to keep this round's scope honest rather than half-finished. |
+## Project links & real assets
 
-### Two real bugs this round, caught by testing rather than assumed away
+All project previews are real captures of the shipped work. Links live in `PROJECTS` inside `src/data/portfolioData.ts`:
 
-1. **A stream-encoding bug.** The backend was enqueueing raw JavaScript strings into
-   the response stream instead of encoded bytes — spec-incorrect for a `Response`
-   body. Found immediately by testing against a mocked stream (`TypeError` on decode),
-   fixed by encoding with `TextEncoder` before enqueueing.
-2. **A provider-fallback bug.** If a provider failed *after* already streaming some
-   text (a mid-request network drop, say), the code would try the second provider —
-   which would then start appending its own, separate answer onto the same message,
-   producing a garbled mash of two different responses. Fixed: once any real content
-   has reached the client, a failure stops the stream cleanly with a `partial: true`
-   signal instead of silently blending two providers together. Verified with a test
-   server that genuinely drops the connection mid-stream, not just a synchronous mock.
-3. **A CSS specificity bug**, caught from an actual screenshot, not code review alone:
-   the Stop button was visible before anything had even been sent. An ID-selector
-   `display:flex` rule was silently overriding the browser's own `[hidden]` behavior.
-   Fixed with `[hidden]{display:none !important}` near the top of the stylesheet — the
-   standard, durable fix for this exact class of bug, so it can't recur if more
-   hidden-toggle elements are added later.
+- **RS Precision Shafts** → `https://www.rsprecisionshafts.in/`
+- **Imitation Tattoo Studio** → `https://imitation1.netlify.app/`
+- **iSmile Dental Care** → `https://mysmilecare1.netlify.app/`
+- **IN DESIGN Fabrics** → `https://www.indesignfabrics.com/` — labelled **Archived build**; the domain currently resolves to a parked page, so the verified earlier capture is retained.
+- **Home Studios** → `https://homestudios.vercel.app/`
+- **Nayak Associates** — a private client build with **no public URL**. It is presented as a case study; the only action is a WhatsApp link to request a case-study walkthrough. Never attach an invented destination to it.
 
-### Setting it up
+---
 
-`netlify/functions/chat.mjs` supports **either** OpenAI or Anthropic. Set one key in
-Netlify → Site settings → Environment variables, then redeploy:
+## AMEXO assistant
+
+AMEXO appears twice — inline in the `#amexo` section and as a floating launcher — and both share one conversation store (`src/components/AmexoChat.tsx`), so messages stay in sync. The launcher hides while the inline section is on screen and returns afterwards.
+
+AMEXO is a general-purpose AI assistant chat, not a portfolio FAQ. Answers are grounded on Mithesh's verified facts when the conversation is about him, and otherwise it behaves like a regular top-tier chat model — science, code, writing, maths, planning and everyday questions.
+
+- **Streaming:** the chat POSTs the conversation to `/api/chat` and renders Server-Sent Events (`delta`, `search`, `sources`, `done`, `error`) streamed by `netlify/functions/chat.mjs` in production (Netlify Function) and locally through the same handler wired into Vite's dev and preview servers (`vite.config.ts`).
+- **Rich output:** replies render through a small dependency-free React Markdown renderer (`src/components/MarkdownMessage.tsx`) — headings, lists, tables, blockquotes, inline formatting, safe links and fenced code blocks with a copy button. No raw HTML is ever injected.
+- **Features:** auto-growing composer (Enter sends, Shift+Enter adds a line), stop generation, reset, copy response, code-block copy, web source chips (when the provider returns them), related prompts, starter suggestions, and Ctrl/Cmd + K to jump to the section input.
+- **Fallback:** if every model provider is unreachable, portfolio questions are still answered from the verified knowledge base in `src/data/amexoKnowledge.ts`; anything else gets a clear "couldn't reach the backend" reply.
+- **Privacy:** **no API keys or provider credentials are ever placed in client code.** Keys live only in server-side environment variables.
+
+### Model providers
+
+`netlify/functions/chat.mjs` is a multi-provider gateway. Keyed providers are tried first in this order — OpenAI, Anthropic, Google Gemini — followed by an automatic keyless fallback pool (Kilo Gateway, OVHcloud AI Endpoints, Free.ai, Pollinations) so the assistant is intelligent out of the box even before any key is configured. Conversations are sanitised (roles merged, leading assistant greetings dropped, history capped at 30 messages / ~28k characters).
+
+Set any of these in Netlify → Site settings → Environment variables (or in a local `.env` file — Vite copies non-`VITE_` variables to the server handler only), then redeploy/restart:
 
 | Variable | Effect |
 |---|---|
-| `OPENAI_API_KEY` | AMEXO runs on GPT |
-| `ANTHROPIC_API_KEY` | AMEXO runs on Claude — and gets real web search |
-| `PROVIDER` | optional — `openai` or `anthropic`, if both keys are set and you want one preferred |
-| `OPENAI_MODEL` / `ANTHROPIC_MODEL` | optional — override the default model name if either platform ships something newer |
-| `ENABLE_WEB_SEARCH` | optional — set to `false` to turn off Anthropic web search and its per-search cost |
+| `OPENAI_API_KEY` | Use OpenAI first (`OPENAI_MODEL`, default `gpt-5.4`) |
+| `ANTHROPIC_API_KEY` | Use Anthropic first (`ANTHROPIC_MODEL`, default `claude-sonnet-5`); supports optional server-side web search |
+| `GEMINI_API_KEY` / `GOOGLE_API_KEY` | Use Google Gemini first (`GEMINI_MODEL`, default `gemini-2.5-flash`) via its OpenAI-compatible endpoint |
+| `PROVIDER` | optional — `openai`, `anthropic` or `gemini` to prefer one when several keys exist |
+| `OPENAI_BASE_URL` | optional — point the OpenAI slot at any OpenAI-compatible gateway |
+| `ENABLE_WEB_SEARCH` | optional — `false` disables Anthropic web search and its per-search cost |
+| `ENABLE_KEYLESS_FALLBACK` | optional — `false` disables the keyless provider pool entirely |
+| `KILO_MODELS` / `OVH_MODELS` / `FREEAI_MODELS` | optional comma-separated model lists overriding the keyless rotation |
+| `KILO_API_KEY` / `OVH_API_KEY` / `FREEAI_API_KEY` / `POLLINATIONS_API_KEY` / `POLLINATIONS_MODEL` | optional — customise or authenticate the keyless lanes |
+| `AMEXO_MAX_TOKENS` | optional — max output tokens (default `4096`) |
 
-**Never put a key in `index.html` or commit one to a public repo.** Keys belong only
-in Netlify's environment variables, read server-side by this function.
+Notes:
 
-**If a key has ever been pasted anywhere outside your own environment variables —
-a chat, an email, a doc — treat it as compromised and revoke it immediately**
-(OpenAI: platform.openai.com/api-keys · Anthropic: console.anthropic.com), then
-generate a fresh one and add *that* to Netlify.
-
-## Giving AMEXO your voice
-
-`chat.mjs` opens with a `VOICE` block. Paste 10–20 lines of how you actually write to
-clients underneath it. The offline answers in `index.html` (the `KB` array) carry
-their own copy of the same voice — edit those too, so it doesn't sound like two
-different assistants depending on whether the API key is working.
-
-## Contact routing
-
-Two constants, `WA` and `MAIL`, near the top of the script. Every WhatsApp button, the
-phone number, the email links and the AMEXO brief handoff all derive from those two.
-
-## Before sending to a client
-
-- Open it on a real phone — test attach, mic, and streaming there specifically; this
-  environment can verify the code runs correctly, but can't fully substitute for a
-  real device on a real connection.
-- Set `og:image` to an absolute URL or WhatsApp/LinkedIn previews stay blank.
-- If you turn on Anthropic web search, ask AMEXO something time-sensitive and confirm
-  a real "Searching the web…" status and real source links appear — that's the one
-  piece of this round I could verify structurally (with a mocked stream matching
-  Anthropic's documented event shapes) but not against Anthropic's live API, since I
-  don't have a real key to test with.
+- With at least one provider key configured, answers come from that provider's frontier model with normal production reliability.
+- Without any key, requests are routed to the keyless third-party lanes — Kilo Gateway (free frontier models, 200 requests/hour per IP), OVHcloud AI Endpoints (2 requests/minute per IP per model), Free.ai (small daily cap) and Pollinations (one reply per 45 seconds) — interleaved so one lane's rate limit fails over to the next. They are real LLMs with no account needed, but **rate limits are per IP and best-effort**; prompts sent on those lanes are processed by those third-party services.
+- Client disconnects (Stop button, closed tab) abort the in-flight upstream request, and provider failures are only logged server-side (`console.warn('[amexo] …')`) — never shown to visitors.
+- Keys belong only in server-side environment variables. If a key has ever been pasted elsewhere (chat, email, repo), revoke it and issue a fresh one.
 
 ---
-Mithesh Priyan M · Bengaluru · +91 78924 94411 · m.mitheshpriyan11@gmail.com
+
+## Contact routing & pricing
+
+`CONTACT` and `getWhatsAppPackageUrl()` in `src/data/portfolioData.ts` are the single source of truth for WhatsApp, phone, email and the three package CTAs (Starter ₹8,000+, Business ₹18,000+, Enterprise ₹39,000+; starting points in INR). Changing a number or link there updates every button, the footer, mobile menu and AMEXO handoffs.
+
+---
+
+## Motion & accessibility
+
+- Respects `prefers-reduced-motion`: preloader is skipped, word/image/GSAP reveals render in their final state, process stages are all marked complete, marquee/spin/typing animations and the custom cursor are disabled, and auto-scrolling uses instant behaviour.
+- No scroll hijacking; scrolling stays native. GSAP is used only for scroll-linked progress drawing.
+- Custom cursor is enabled only for fine-pointer, hover-capable devices without reduced-motion preference; touch devices keep native behaviour.
+- Semantics and keyboard support: skip link to `#main-content`, one `h1` in the Hero, labelled sections, `aria-expanded`/`aria-controls` accordion rows, live regions for pricing/chat/status, focus-visible outlines, Escape + focus restore + scroll lock + `inert` background on the mobile menu and AMEXO dialog, focus trapping in the AMEXO dialog.
+- Images below the fold lazy-load; project images carry descriptive `alt` text; the hero's first project capture loads eagerly.
+- No horizontal overflow from 320px to 1920px viewports.
+
+---
+
+## Deployment (Netlify)
+
+`netlify.toml` builds with `npm run build`, publishes `dist`, and deploys `netlify/functions`. Before going live, set absolute `og:image` / `og:url` values in `index.html` for rich WhatsApp/LinkedIn previews once the production domain is fixed.
+
+---
+
+Mithesh Priyan M · Bengaluru, India · +91 78924 94411 · m.mitheshpriyan11@gmail.com

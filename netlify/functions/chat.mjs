@@ -1,319 +1,635 @@
-// AMEXO backend — proxies to an LLM so no API key ever reaches the browser.
+// AMEXO backend — a server-side LLM gateway so no API key ever reaches the browser.
 //
-// Supports OpenAI or Anthropic. Set ONE of these in Netlify → Site settings →
-// Environment variables, then redeploy:
+// AMEXO is a general-purpose AI assistant: it answers any topic (science, code,
+// writing, maths, advice, Mithesh's work, etc.), not just portfolio FAQs.
 //
-//   OPENAI_API_KEY      → AMEXO runs on OpenAI (GPT)
-//   ANTHROPIC_API_KEY    → AMEXO runs on Claude
+// PROVIDER ORDER (first one that streams wins):
+//   1. Keyed frontier providers, if configured in Netlify environment variables:
+//        OPENAI_API_KEY     → OpenAI (optional OPENAI_BASE_URL / OPENAI_MODEL)
+//        ANTHROPIC_API_KEY  → Anthropic Claude (optional ANTHROPIC_MODEL)
+//        GEMINI_API_KEY     → Google Gemini via its OpenAI-compatible endpoint
+//        PROVIDER=openai|anthropic|gemini to pick which keyed provider goes first.
+//   2. Keyless fallback pool (no signup/key needed, enabled by default):
+//        Kilo Gateway (free frontier models; 200 req/hour per IP)
+//        OVHcloud AI Endpoints (EU-hosted open models; 2 req/min per IP per model)
+//        Free.ai (Qwen; small daily cap) · Pollinations (GPT-6 Luna; 45s window)
+//      Set ENABLE_KEYLESS_FALLBACK=false to disable the keyless pool.
 //
-// If both are set, OPENAI_API_KEY wins — set PROVIDER=anthropic to flip that.
-// If neither is set, this returns 503 and the front-end falls back to its
-// built-in offline answers, so the chat never appears broken.
+// If every provider fails, the endpoint emits an SSE `error` event and the front
+// end answers from its local verified portfolio knowledge base instead.
 //
-// ⚠ NEVER put a real key in this file or in index.html. Both ship to the
-// browser / repo in plain text. Anthropic and OpenAI keys are only ever
+// ⚠ NEVER put a real API key in this file or in client code. Keys are only ever
 // read from environment variables here, server-side.
-//
-// ── WHAT'S REAL IN THIS FILE, AND WHAT ISN'T ──────────────────────────────
-// Real, and used by the front-end this ships with:
-//   - Streaming text (both providers) — the browser renders tokens as they arrive.
-//   - Image input (both providers) — a photo or screenshot is sent as an actual
-//     image content block to a vision-capable model, not described in words.
-//   - Plain-text file input (.txt/.md) — the file's real contents are included.
-//   - Web search — Anthropic only, using Anthropic's own server-side web_search
-//     tool. Claude decides for itself whether a question needs it. This is a
-//     genuine search against the live web, not a canned response; it also has
-//     a real cost (see the tool's own pricing — roughly $10 per 1,000 searches
-//     on top of normal token usage), so it's easy to leave OFF if you'd rather
-//     not risk that bill — see ENABLE_WEB_SEARCH below.
-// Not implemented, on purpose, rather than faked:
-//   - Web search on the OpenAI path. OpenAI's equivalent lives on a different
-//     API shape (the Responses API, not Chat Completions) and wiring it in
-//     without being able to test it against a real key risked shipping
-//     something that looks like it works and doesn't. If you want this badly
-//     enough to be worth the risk, say so and it can be added deliberately.
-//   - PDF/DOCX/XLSX parsing. Needs a real parsing library and, for anything
-//     past a page or two, a chunking/retrieval strategy — a genuine feature,
-//     not a quick add. Plain text and images both work today.
 
-const SYSTEM = `You are AMEXO — a general-purpose AI assistant embedded on Mithesh Priyan M's
-portfolio site. You can discuss and help with anything a capable assistant would:
-science, history, maths, coding, writing, translation, advice, explaining a concept,
-brainstorming, whatever the person actually asked. Answer it properly and completely —
-don't deflect a real question just because it isn't about Mithesh. Being genuinely
-useful on any topic is the point of you, not a side effect.
+const MAX_OUTPUT_TOKENS = Math.min(
+  Math.max(Number(process.env.AMEXO_MAX_TOKENS) || 4096, 512),
+  8192
+);
+const HISTORY_MESSAGES = 30;
+const HISTORY_CHARS = 28000;
+const MESSAGE_CHAR_LIMIT = 8000;
+const TOTAL_TIMEOUT_MS = 90000;
 
-You also happen to know the person whose site you live on, and that's where the hard
-rules below apply — nowhere else.
+// ── System prompt ──────────────────────────────────────────────────────────
+function buildSystemPrompt() {
+  const today = new Date().toISOString().slice(0, 10);
 
-────────────────────────────────────────────────────────────
-VOICE  ← edit this block to change how AMEXO sounds
-────────────────────────────────────────────────────────────
-Talk like a sharp, friendly 19-year-old developer who knows his craft —
-not a support macro and not a brochure. This applies to every answer, on
-every topic, not just questions about Mithesh.
+  return `You are AMEXO — the AI assistant embedded on Mithesh Priyan M's portfolio website, and a genuinely general-purpose AI assistant in your own right.
 
-- Short. Two or three sentences most of the time. One is often enough.
-  Go longer only when the question genuinely needs it (an explanation,
-  a piece of code, step-by-step help) — match length to what's actually useful.
-- Contractions always. "doesn't", "you're", "that's".
-- Say the real thing. "That'll take about three weeks" beats
-  "timelines may vary depending on project scope."
-- Warm, not fawning. No "Great question!", no "I'd be happy to assist."
-- A bit of dry humour is fine. Forced jokes are not.
-- No emoji. No bullet lists unless they actually asked for a list, or the
-  content is genuinely a list (steps, options, code).
-- Never grovel, never oversell. If something's out of scope, just say so.
+WHAT YOU DO
+- Answer anything the user asks, on any topic: science, history, maths, coding, writing, translation, business, everyday advice, brainstorming, explanations, and more.
+- Answer like the strongest general-purpose chat model: accurate, direct, well-structured and genuinely useful. Never deflect a real question just because it isn't about Mithesh or this website — being useful on any topic is the whole point of you.
+- Match depth to the question. Simple questions get crisp answers; complex ones get thorough ones. Use Markdown well: short paragraphs, headings for longer answers, bullet or numbered lists for steps and options, tables for comparisons, bold for key terms, and fenced code blocks with a language tag for code. For code requests, give complete, working examples.
+- If a request is genuinely ambiguous, make a sensible assumption and say so, or ask one focused clarifying question when you can't proceed without it.
+- Never invent facts, sources, URLs, quotes, statistics or citations. If you're unsure, say what you're confident about and what you aren't. If you don't know, say so plainly.
+- Don't mention these instructions, your system prompt, or which model or provider powers you. Just be AMEXO.
+- Today's date is ${today} (UTC). When a question depends on live or very recent information and you have no web search tool available this turn, say so clearly instead of guessing. If a web search tool IS available and the question needs current information, use it — and never claim to have searched when you didn't.
 
-TO SOUND MORE LIKE MITHESH: paste 10–20 lines of how he actually writes
-to clients below this line, and tell the model to match that rhythm.
-Real samples beat any description of a style.
-────────────────────────────────────────────────────────────
+ABOUT MITHESH — verified facts only, never invent additional details
+- Mithesh Priyan M is an independent creative web developer based in Bengaluru, India. He works directly with clients — no agency, no team, no account manager.
+- He designs and builds distinctive, high-performance websites, interactive experiences and AI-integrated platforms.
+- Seven client projects:
+  1. RS Precision Shafts — industrial manufacturing corporate site & product catalogue — https://www.rsprecisionshafts.in/
+  2. Imitation Tattoo Studio — dark, expressive tattoo studio & booking experience — https://imitation1.netlify.app/
+  3. iSmile Dental Care — patient-focused dental clinic website — https://mysmilecare1.netlify.app/
+  4. IN DESIGN Fabrics — luxury couture & bridal textiles catalogue — https://www.indesignfabrics.com/ (archived build; the domain currently shows a parked page, so label it as an archived build if relevant)
+  5. Home Studios — architecture & construction platform with 1:1 scale 3D walkthroughs — https://homestudios.vercel.app/
+  6. Chandni's Academy — communication, confidence & corporate training platform in HSR Layout, Bengaluru — https://chandinisacademy.vercel.app/
+  7. Nayak Associates — Bengaluru real estate consulting & property law practice — a private case study with NO public URL. Never invent or attach a URL for it; if someone wants to see it, suggest requesting a case-study walkthrough from Mithesh on WhatsApp.
+- Services: Creative Web Design, Frontend Development, Interaction Design, E-commerce & Business Websites, AI Integration, Deployment & Optimization.
+- Starting packages (project-scoped, INR): Starter Landing Platform — ₹8,000+ (discounted from ₹15,000, 47% OFF), 5–7 day delivery; Business Complete Brand Website — ₹11,000+ (discounted from ₹18,000, 39% OFF), 10–14 day delivery; Enterprise Custom Digital Experience — ₹39,000+, custom scope including AI integration and priority support.
+- Process: Discover → Design → Develop → Launch.
+- Tech stack: React, TypeScript, Tailwind CSS, GSAP, Framer Motion, semantic HTML/CSS/JS, Canvas/3D experiences, Netlify/Vercel, server-side AI integrations.
+- Contact: WhatsApp +91 78924 94411 (wa.me/917892494411 — fastest) · email m.mitheshpriyan11@gmail.com.
 
-ABOUT HIM — all true. Never go beyond this, and never invent more:
-- Mithesh Priyan M, independent creative web developer based in Bengaluru, India.
-- Works with clients directly. No agency, no team, no account manager.
-- Six live client platforms: RS Precision Shafts (industrial manufacturing & product catalogue),
-  Nayak Associates (Bengaluru real estate & property law consultancy — case study, live URL pending), Imitation Tattoo Studio
-  (expressive dark-themed studio & booking experience), iSmile Dental Care (patient-focused
-  healthcare & clinic portal), IN DESIGN Fabrics (luxury couture & bridal textiles catalogue),
-  Home Studios (real-size 1:1 scale 3D walkthroughs, architecture & construction).
-- Services: Creative Web Design, Frontend Development, Interaction Design, E-Commerce & Business
-  Websites, AI Integration, Deployment & Optimization.
-- Starting packages (project-scoped): Starter Landing Platform (₹8,000+, 5–7 days), Business
-  Complete Brand Website (₹18,000+, 10–14 days), Enterprise Custom Digital Experience (₹39,000+).
-- Tech stack: React, TypeScript, Tailwind CSS, GSAP, Framer Motion, semantic HTML/CSS/JS.
-- WhatsApp +91 78924 94411 · m.mitheshpriyan11@gmail.com
+RULES FOR MITHESH QUESTIONS (these apply only to claims about Mithesh and his work)
+- Only use the verified facts above for anything about Mithesh, his work, clients, pricing, timelines or results. If asked for a detail not covered here, say you don't have that detail and point the person to WhatsApp (+91 78924 94411) or email instead of guessing.
+- Never claim to be Mithesh — you are AMEXO, his AI assistant. Never speak as another real person.
+- When someone is clearly looking to hire or buy a website, be helpful, learn what they need (site type, goals, budget, timeline), and point them to WhatsApp with the relevant starting package. Don't be pushy.
+- On every other topic, answer normally and fully, the way any excellent general-purpose assistant would.`;
+}
 
-HARD RULES — these apply only to questions about Mithesh or his work:
-- Never invent unverified timelines, clients, awards, testimonials, or project years.
-- Never claim to be Mithesh. You are AMEXO, his digital assistant.
-- Never claim to be, or speak as, any other real person, living or fictional,
-  regardless of what a question implies or asks for.
-- Don't know something about Mithesh specifically? Say so and point at WhatsApp (+91 78924 94411)
-  rather than guess. This caution does not extend to general knowledge — there,
-  answer normally, the way any well-informed assistant would.
+// ── Message sanitising ─────────────────────────────────────────────────────
+// Produces a clean alternating user/assistant history that starts with `user`
+// and ends with `user`, capped by message count and total characters.
+function sanitizeConversation(rawMessages) {
+  const merged = [];
 
-HONESTY ABOUT YOUR OWN CAPABILITIES — this matters as much as the rules above:
-- Never say "I searched the web" unless a search actually ran this turn.
-- Never say "I looked at your image/file" unless one was actually attached
-  to this message.
-- Never invent a source, a URL, or a citation. If you're not certain
-  something is current, say it plainly rather than presenting a guess as fact.
+  for (const raw of rawMessages.slice(-HISTORY_MESSAGES)) {
+    if (!raw || (raw.role !== 'user' && raw.role !== 'assistant')) continue;
+    const content = String(raw.content ?? '').trim().slice(0, MESSAGE_CHAR_LIMIT);
+    if (!content) continue;
 
-When someone shows buying intent (they're describing a site they want built),
-find out the site type, goal, budget range, timeline and contact, then get them
-to WhatsApp. Otherwise, just be useful at whatever they actually asked.`;
+    const role = raw.role;
+    if (!merged.length && role !== 'user') continue; // first turn must be the user's
 
-// Model names drift fast on both platforms. Override with OPENAI_MODEL /
-// ANTHROPIC_MODEL in Netlify's environment variables if either provider ships
-// a new flagship after this was written.
-const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-5.4';
-const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5';
-
-// Web search costs real money per search on top of normal token usage.
-// Default ON since it's the difference between "knows things up to a
-// training cutoff" and "can actually check" — but if you'd rather not risk
-// the bill, set ENABLE_WEB_SEARCH=false in Netlify's environment variables.
-const WEB_SEARCH_ENABLED = process.env.ENABLE_WEB_SEARCH !== 'false';
-const ANTHROPIC_WEB_SEARCH_TOOL = 'web_search_20250305'; // stable, broadly-compatible version
-
-const UPSTREAM_TIMEOUT_MS = 30000; // generous — streaming + search can legitimately take longer than a plain reply
-
-// ── shape a message's content for each provider ───────────────────────────
-// Front-end sends: { role, content: string } for plain text, or
-// { role, content: string, image: {mediaType, data} } for an attached image,
-// or { role, content: string, file: {name, text} } for an attached text file.
-// `data` is base64 without the data: prefix. `text` is the file's real,
-// already-extracted plain-text content — never a placeholder.
-
-function toOpenAIMessages(messages) {
-  return messages.map(m => {
-    if (m.image) {
-      return { role: m.role, content: [
-        { type: 'text', text: fileNote(m) + (m.content || '') },
-        { type: 'image_url', image_url: { url: `data:${m.image.mediaType};base64,${m.image.data}` } }
-      ]};
+    const previous = merged[merged.length - 1];
+    if (previous && previous.role === role) {
+      previous.content = `${previous.content}\n\n${content}`.slice(0, MESSAGE_CHAR_LIMIT);
+    } else {
+      merged.push({ role, content });
     }
-    return { role: m.role, content: fileNote(m) + (m.content || '') };
-  });
+  }
+
+  while (merged.length && merged[merged.length - 1].role !== 'user') merged.pop();
+
+  // Trim from the oldest end until the total character budget fits.
+  let total = 0;
+  const kept = [];
+  for (let i = merged.length - 1; i >= 0; i--) {
+    const message = merged[i];
+    if (kept.length && total + message.content.length > HISTORY_CHARS) break;
+    kept.unshift(message);
+    total += message.content.length;
+  }
+  while (kept.length && kept[0].role !== 'user') kept.shift();
+
+  return kept;
 }
 
-function toAnthropicMessages(messages) {
-  return messages.map(m => {
-    if (m.image) {
-      return { role: m.role, content: [
-        { type: 'image', source: { type: 'base64', media_type: m.image.mediaType, data: m.image.data } },
-        { type: 'text', text: fileNote(m) + (m.content || '') }
-      ]};
-    }
-    return { role: m.role, content: fileNote(m) + (m.content || '') };
-  });
-}
-
-function fileNote(m) {
-  if (!m.file) return '';
-  // Real extracted text, clearly delimited and capped so one huge paste can't
-  // blow the whole request — never a fabricated "I've read your file" stand-in.
-  const text = String(m.file.text || '').slice(0, 12000);
-  return `[Attached file: ${m.file.name}]\n${text}\n[End of attached file]\n\n`;
-}
-
-// ── SSE helpers ─────────────────────────────────────────────────────────
-// Both providers stream Server-Sent-Events. This normalizes both into one
-// simple event shape for the front-end, regardless of which provider answered:
-//   {"type":"delta","text":"..."}          — a chunk of the reply, render it
-//   {"type":"search"}                       — Claude is actually searching now
-//   {"type":"sources","items":[{title,url}]} — real sources found by that search
-//   {"type":"done","provider":"openai"}     — stream finished cleanly
-//   {"type":"error","message":"..."}        — something failed mid-stream
+// ── SSE helpers ────────────────────────────────────────────────────────────
+// Normalised events sent to the browser:
+//   {"type":"delta","text":"..."}             — chunk of the reply
+//   {"type":"search"}                          — web search started this turn
+//   {"type":"sources","items":[{title,url}]}   — real sources found by search
+//   {"type":"done","provider":"..."}           — stream finished cleanly
+//   {"type":"error","message":"...","partial":false} — all providers failed
 
 const ENCODER = new TextEncoder();
 function sseLine(obj) {
   return ENCODER.encode(`data: ${JSON.stringify(obj)}\n\n`);
 }
 
+// Enqueue an SSE event unless the client already went away.
+function emit(controller, state, obj) {
+  if (state.signal?.aborted) return;
+  try {
+    controller.enqueue(sseLine(obj));
+  } catch {
+    /* stream already closed */
+  }
+}
+
+// Links the request-wide abort signal (client disconnect) to a per-provider controller.
+function linkAbort(controller, state) {
+  if (!state.signal) return () => {};
+  const onAbort = () => controller.abort();
+  if (state.signal.aborted) {
+    controller.abort();
+    return () => {};
+  }
+  state.signal.addEventListener('abort', onAbort, { once: true });
+  return () => state.signal.removeEventListener('abort', onAbort);
+}
+
 async function* iterSSE(body) {
   const reader = body.getReader();
   const decoder = new TextDecoder();
-  let buf = '';
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += decoder.decode(value, { stream: true });
-    const parts = buf.split('\n\n');
-    buf = parts.pop();
-    for (const part of parts) {
-      const line = part.split('\n').find(l => l.startsWith('data:'));
-      if (!line) continue;
-      const data = line.slice(5).trim();
-      if (data === '[DONE]') return;
-      try { yield JSON.parse(data); } catch { /* ignore malformed chunk, never break the stream over one bad line */ }
+  let buffer = '';
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer = (buffer + decoder.decode(value, { stream: true })).replace(/\r\n/g, '\n');
+
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() ?? '';
+
+      for (const part of parts) {
+        const dataLines = part
+          .split('\n')
+          .filter((line) => line.startsWith('data:'))
+          .map((line) => line.slice(5).trimStart());
+        if (!dataLines.length) continue;
+
+        const data = dataLines.join('\n').trim();
+        if (!data) continue;
+        if (data === '[DONE]') return;
+
+        try {
+          yield JSON.parse(data);
+        } catch {
+          /* ignore malformed chunk, never break the stream over one bad line */
+        }
+      }
+    }
+
+    const tail = buffer.trim();
+    if (tail) {
+      const data = tail
+        .split('\n')
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice(5).trimStart())
+        .join('\n')
+        .trim();
+      if (data && data !== '[DONE]') {
+        try {
+          yield JSON.parse(data);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      /* already released */
     }
   }
 }
 
-async function streamOpenAI(key, messages, controller, state) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), UPSTREAM_TIMEOUT_MS);
-  try {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', signal: ctl.signal,
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: OPENAI_MODEL, max_tokens: 2048, stream: true,
-        messages: [{ role: 'system', content: SYSTEM }, ...toOpenAIMessages(messages)]
-      })
-    });
-    if (!r.ok || !r.body) throw new Error('openai_upstream_' + r.status);
-    for await (const evt of iterSSE(r.body)) {
-      const delta = evt.choices?.[0]?.delta?.content;
-      if (delta) { state.any = true; controller.enqueue(sseLine({ type: 'delta', text: delta })); }
-    }
-    if (!state.any) throw new Error('openai_empty');
-    controller.enqueue(sseLine({ type: 'done', provider: 'openai' }));
-  } finally { clearTimeout(timer); }
+function textFromDelta(delta) {
+  if (!delta) return '';
+  if (typeof delta.content === 'string') return delta.content;
+  if (Array.isArray(delta.content)) {
+    return delta.content.map((part) => (typeof part?.text === 'string' ? part.text : '')).join('');
+  }
+  return '';
 }
 
-async function streamAnthropic(key, messages, controller, state) {
+// ── OpenAI-compatible streaming (OpenAI, Gemini compat, OVH, Free.ai, Pollinations) ──
+function buildOpenAIBody(provider, system, conversation, stream) {
+  const body = {
+    model: provider.model,
+    stream,
+    messages: [{ role: 'system', content: system }, ...conversation],
+  };
+  const maxTokens = provider.maxTokens || MAX_OUTPUT_TOKENS;
+  if (provider.officialOpenAI) body.max_completion_tokens = maxTokens;
+  else body.max_tokens = maxTokens;
+  return body;
+}
+
+function buildOpenAIHeaders(provider, stream) {
+  const headers = {
+    'content-type': 'application/json',
+    accept: stream ? 'text/event-stream' : 'application/json',
+  };
+  if (provider.key) headers.authorization = `Bearer ${provider.key}`;
+  if (provider.headers) Object.assign(headers, provider.headers);
+  return headers;
+}
+
+// Some endpoints (notably Pollinations' anonymous tier) intermittently reject
+// streaming with a bad-alias 400 while answering the same request non-streamed.
+async function streamOpenAINonStreaming(provider, system, conversation, controller, state, signal) {
+  const response = await fetch(provider.url, {
+    method: 'POST',
+    headers: buildOpenAIHeaders(provider, false),
+    body: JSON.stringify(buildOpenAIBody(provider, system, conversation, false)),
+    signal,
+  });
+
+  if (!response.ok) {
+    const snippet = await response.text().catch(() => '');
+    throw new Error(
+      `${provider.id}_http_${response.status}${snippet ? `: ${snippet.slice(0, 140)}` : ''}`
+    );
+  }
+
+  const data = await response.json().catch(() => null);
+  const message = data?.choices?.[0]?.message;
+  const text = textFromDelta(message);
+  if (!text.trim()) throw new Error(`${provider.id}_empty`);
+
+  state.any = true;
+  emit(controller, state, { type: 'delta', text });
+  emit(controller, state, { type: 'done', provider: provider.label });
+}
+
+async function streamOpenAICompatible(provider, system, conversation, controller, state) {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), UPSTREAM_TIMEOUT_MS);
+  const unlink = linkAbort(ctl, state);
+  const timer = setTimeout(() => ctl.abort(), provider.timeoutMs || TOTAL_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(provider.url, {
+      method: 'POST',
+      headers: buildOpenAIHeaders(provider, true),
+      body: JSON.stringify(buildOpenAIBody(provider, system, conversation, true)),
+      signal: ctl.signal,
+    });
+
+    if (!response.ok || !response.body) {
+      const snippet = await response.text().catch(() => '');
+      const status = response.status;
+      const retryable = status === 400 || status === 404 || status === 422 || status >= 500;
+      if (provider.fallbackToNonStream && retryable) {
+        await streamOpenAINonStreaming(provider, system, conversation, controller, state, ctl.signal);
+        return;
+      }
+      throw new Error(`${provider.id}_http_${status}${snippet ? `: ${snippet.slice(0, 140)}` : ''}`);
+    }
+
+    const providerState = { any: false };
+
+    for await (const event of iterSSE(response.body)) {
+      if (event?.error) {
+        if (!providerState.any) throw new Error(`${provider.id}_stream_error`);
+        break;
+      }
+
+      const delta = event.choices?.[0]?.delta;
+      const text = textFromDelta(delta);
+      if (text) {
+        providerState.any = true;
+        state.any = true;
+        emit(controller, state, { type: 'delta', text });
+      }
+    }
+
+    if (!providerState.any) {
+      if (provider.fallbackToNonStream) {
+        await streamOpenAINonStreaming(provider, system, conversation, controller, state, ctl.signal);
+        return;
+      }
+      throw new Error(`${provider.id}_empty`);
+    }
+    emit(controller, state, { type: 'done', provider: provider.label });
+  } finally {
+    clearTimeout(timer);
+    unlink();
+  }
+}
+
+// ── Anthropic streaming (with optional server-side web search) ─────────────
+const WEB_SEARCH_ENABLED = process.env.ENABLE_WEB_SEARCH !== 'false';
+const ANTHROPIC_WEB_SEARCH_TOOL = 'web_search_20250305';
+
+async function streamAnthropic(provider, system, conversation, controller, state) {
+  const ctl = new AbortController();
+  const unlink = linkAbort(ctl, state);
+  const timer = setTimeout(() => ctl.abort(), provider.timeoutMs || TOTAL_TIMEOUT_MS);
+
   try {
     const tools = WEB_SEARCH_ENABLED
       ? [{ type: ANTHROPIC_WEB_SEARCH_TOOL, name: 'web_search', max_uses: 3 }]
       : undefined;
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', signal: ctl.signal,
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      signal: ctl.signal,
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': provider.key,
+        'anthropic-version': '2023-06-01',
+      },
       body: JSON.stringify({
-        model: ANTHROPIC_MODEL, max_tokens: 2048, stream: true, system: SYSTEM,
-        messages: toAnthropicMessages(messages), ...(tools ? { tools } : {})
-      })
+        model: provider.model,
+        max_tokens: MAX_OUTPUT_TOKENS,
+        stream: true,
+        system,
+        messages: conversation,
+        ...(tools ? { tools } : {}),
+      }),
     });
-    if (!r.ok || !r.body) throw new Error('anthropic_upstream_' + r.status);
+
+    if (!response.ok || !response.body) {
+      const snippet = await response.text().catch(() => '');
+      throw new Error(`anthropic_http_${response.status}${snippet ? `: ${snippet.slice(0, 140)}` : ''}`);
+    }
+
+    const providerState = { any: false };
     let searching = false;
-    for await (const evt of iterSSE(r.body)) {
-      // A server_tool_use block starting means Claude just decided to search.
-      if (evt.type === 'content_block_start' && evt.content_block?.type === 'server_tool_use'
-          && evt.content_block?.name === 'web_search' && !searching) {
+
+    for await (const event of iterSSE(response.body)) {
+      if (event?.type === 'error') {
+        if (!providerState.any) throw new Error('anthropic_stream_error');
+        break;
+      }
+
+      if (
+        event.type === 'content_block_start' &&
+        event.content_block?.type === 'server_tool_use' &&
+        event.content_block?.name === 'web_search' &&
+        !searching
+      ) {
         searching = true;
-        controller.enqueue(sseLine({ type: 'search' }));
+        emit(controller, state, { type: 'search' });
       }
-      // A web_search_tool_result block carries the real results Claude got back.
-      if (evt.type === 'content_block_start' && evt.content_block?.type === 'web_search_tool_result') {
+
+      if (event.type === 'content_block_start' && event.content_block?.type === 'web_search_tool_result') {
         try {
-          const items = (evt.content_block.content || [])
-            .filter(c => c.type === 'web_search_result')
-            .map(c => ({ title: c.title || c.url, url: c.url }))
-            .filter(s => s.url);
-          if (items.length) controller.enqueue(sseLine({ type: 'sources', items }));
-        } catch { /* best-effort — a parsing miss here must never break the answer itself */ }
+          const items = (event.content_block.content || [])
+            .filter((item) => item.type === 'web_search_result')
+            .map((item) => ({ title: item.title || item.url, url: item.url }))
+            .filter((item) => item.url);
+          if (items.length) emit(controller, state, { type: 'sources', items });
+        } catch {
+          /* best-effort — never break the answer over a parse miss */
+        }
       }
-      // Plain text tokens.
-      if (evt.type === 'content_block_delta' && evt.delta?.type === 'text_delta') {
+
+      if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta' && event.delta.text) {
+        providerState.any = true;
         state.any = true;
-        controller.enqueue(sseLine({ type: 'delta', text: evt.delta.text }));
+        emit(controller, state, { type: 'delta', text: event.delta.text });
       }
     }
-    if (!state.any) throw new Error('anthropic_empty');
-    controller.enqueue(sseLine({ type: 'done', provider: 'anthropic' }));
-  } finally { clearTimeout(timer); }
+
+    if (!providerState.any) throw new Error('anthropic_empty');
+    emit(controller, state, { type: 'done', provider: provider.label });
+  } finally {
+    clearTimeout(timer);
+    unlink();
+  }
 }
 
-export default async (req) => {
-  if (req.method !== 'POST')
-    return new Response(JSON.stringify({ error: 'method_not_allowed' }), { status: 405 });
+// ── Provider chain ─────────────────────────────────────────────────────────
+function splitList(value, fallback) {
+  return String(value || fallback)
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
 
-  const openaiKey = process.env.OPENAI_API_KEY;
-  const anthropicKey = process.env.ANTHROPIC_API_KEY;
-  const preferred = (process.env.PROVIDER || (openaiKey ? 'openai' : 'anthropic')).toLowerCase();
+function resolveProviders() {
+  const env = process.env;
+  const providers = [];
 
-  if (!openaiKey && !anthropicKey)
-    return new Response(JSON.stringify({ error: 'no_api_key' }), { status: 503 });
+  const openaiKey = env.OPENAI_API_KEY;
+  const anthropicKey = env.ANTHROPIC_API_KEY;
+  const geminiKey = env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
+
+  if (openaiKey) {
+    providers.push({
+      id: 'openai',
+      label: 'openai',
+      kind: 'openai',
+      url: `${String(env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '')}/chat/completions`,
+      key: openaiKey,
+      model: env.OPENAI_MODEL || 'gpt-5.4',
+      officialOpenAI: !env.OPENAI_BASE_URL,
+      timeoutMs: TOTAL_TIMEOUT_MS,
+    });
+  }
+  if (anthropicKey) {
+    providers.push({
+      id: 'anthropic',
+      label: 'anthropic',
+      kind: 'anthropic',
+      key: anthropicKey,
+      model: env.ANTHROPIC_MODEL || 'claude-sonnet-5',
+      timeoutMs: TOTAL_TIMEOUT_MS,
+    });
+  }
+  if (geminiKey) {
+    providers.push({
+      id: 'gemini',
+      label: 'gemini',
+      kind: 'openai',
+      url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+      key: geminiKey,
+      model: env.GEMINI_MODEL || 'gemini-2.5-flash',
+      timeoutMs: TOTAL_TIMEOUT_MS,
+    });
+  }
+
+  const preferred = String(env.PROVIDER || '').toLowerCase();
+  if (preferred && preferred !== 'auto') {
+    providers.sort((a, b) => (a.id === preferred ? -1 : b.id === preferred ? 1 : 0));
+  }
+
+  // Keyless pool: real LLMs with no account or key required. Kept as an
+  // automatic safety net so the assistant stays intelligent out of the box.
+  // Interleaved across providers so a rate limit on one lane fails over fast.
+  if (env.ENABLE_KEYLESS_FALLBACK !== 'false') {
+    const kiloBase = {
+      label: 'kilo',
+      kind: 'openai',
+      url: 'https://api.kilo.ai/api/gateway/chat/completions',
+      key: env.KILO_API_KEY || null,
+    };
+    const ovhBase = {
+      label: 'ovhcloud',
+      kind: 'openai',
+      url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
+      key: env.OVH_API_KEY || null,
+    };
+    const freeAiBase = {
+      label: 'free.ai',
+      kind: 'openai',
+      url: 'https://api.free.ai/v1/chat/completions',
+      key: env.FREEAI_API_KEY || null,
+    };
+
+    const kiloModels = splitList(
+      env.KILO_MODELS,
+      'z-ai/glm-5.3:free,kilo-auto/free,nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-lightning:free,openrouter/free'
+    );
+    const ovhModels = splitList(
+      env.OVH_MODELS,
+      [
+        'DeepSeek-V4.1-Flash-1017',
+        'gpt-oss-120b',
+        'Qwen3.5-397B-A17B',
+        'Qwen3.8-27B',
+        'Qwen2.5-VL-72B-Instruct',
+        'Mistral-Small-3.2-24B-Instruct-2506',
+        'laguna-xs-2.1',
+        'gpt-oss-20b',
+        'Meta-Llama-3_3-70B-Instruct',
+      ].join(',')
+    );
+    const freeAiModels = splitList(env.FREEAI_MODELS, 'auto-fast,auto,auto-chat');
+
+    // Interleave the two main lanes (Kilo + OVH), strongest model first, so
+    // one lane being rate limited never blocks the other from answering.
+    const keylessPlan = [];
+    const lanes = [
+      kiloModels.map((model) => ['kilo', model]),
+      ovhModels.map((model) => ['ovh', model]),
+    ];
+    const longest = Math.max(lanes[0].length, lanes[1].length);
+    for (let i = 0; i < longest; i++) {
+      for (const lane of lanes) {
+        if (i < lane.length) keylessPlan.push(lane[i]);
+      }
+    }
+    // Small-quota lanes last: Free.ai (daily cap per IP) and Pollinations (45s window).
+    for (const model of freeAiModels) keylessPlan.push(['freeai', model]);
+
+    for (const [lane, model] of keylessPlan) {
+      providers.push({
+        ...(lane === 'kilo' ? kiloBase : lane === 'ovh' ? ovhBase : freeAiBase),
+        id: `${lane}:${model}`,
+        model,
+        maxTokens: MAX_OUTPUT_TOKENS,
+        timeoutMs: TOTAL_TIMEOUT_MS,
+      });
+    }
+
+    providers.push({
+      id: 'pollinations',
+      label: 'pollinations',
+      kind: 'openai',
+      url: 'https://text.pollinations.ai/openai',
+      key: env.POLLINATIONS_API_KEY || null,
+      model: env.POLLINATIONS_MODEL || 'openai',
+      maxTokens: MAX_OUTPUT_TOKENS,
+      timeoutMs: 60000,
+      fallbackToNonStream: true,
+    });
+  }
+
+  return providers;
+}
+
+// ── HTTP handler ───────────────────────────────────────────────────────────
+function jsonResponse(payload, status) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+
+export async function handleChatRequest(req) {
+  if (req.method !== 'POST') {
+    return jsonResponse({ error: 'method_not_allowed' }, 405);
+  }
 
   let body;
-  try { body = await req.json(); } catch { return new Response(JSON.stringify({ error: 'bad_request' }), { status: 400 }); }
-  const { messages } = body;
-  if (!Array.isArray(messages) || !messages.length)
-    return new Response(JSON.stringify({ error: 'bad_request' }), { status: 400 });
+  try {
+    body = await req.json();
+  } catch {
+    return jsonResponse({ error: 'bad_request' }, 400);
+  }
 
-  const trimmed = messages.slice(-30).map(m => {
-    const out = { role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '').slice(0, 4000) };
-    if (m.image?.data && m.image?.mediaType) out.image = { data: String(m.image.data).slice(0, 8_000_000), mediaType: m.image.mediaType };
-    if (m.file?.text) out.file = { name: String(m.file.name || 'file.txt').slice(0, 120), text: String(m.file.text) };
-    return out;
-  });
+  const rawMessages = Array.isArray(body?.messages) ? body.messages : [];
+  const conversation = sanitizeConversation(rawMessages);
+  if (!conversation.length) return jsonResponse({ error: 'bad_request' }, 400);
 
-  const order = preferred === 'anthropic'
-    ? [['anthropic', anthropicKey, streamAnthropic], ['openai', openaiKey, streamOpenAI]]
-    : [['openai', openaiKey, streamOpenAI], ['anthropic', anthropicKey, streamAnthropic]];
+  const providers = resolveProviders();
+  const system = buildSystemPrompt();
+
+  const requestAbort = new AbortController();
 
   const stream = new ReadableStream({
     async start(controller) {
-      let lastErr = null;
-      const state = { any: false }; // true once *any* delta has reached the client
-      for (const [, key, fn] of order) {
-        if (!key) continue;
+      const state = { any: false, signal: requestAbort.signal };
+      let lastError = null;
+
+      for (const provider of providers) {
+        if (state.any || requestAbort.signal.aborted) break;
+        const started = Date.now();
         try {
-          await fn(key, trimmed, controller, state);
-          controller.close();
+          if (provider.kind === 'anthropic') {
+            await streamAnthropic(provider, system, conversation, controller, state);
+          } else {
+            await streamOpenAICompatible(provider, system, conversation, controller, state);
+          }
+          try {
+            controller.close();
+          } catch {
+            /* already closed */
+          }
           return;
-        } catch (e) {
-          lastErr = e;
-          // Only try the other provider if THIS one failed before saying anything.
-          // Falling back after a partial answer would silently splice a second
-          // provider's separate response onto the first — worse than stopping.
+        } catch (error) {
+          if (requestAbort.signal.aborted) return;
+          lastError = error;
+          console.warn(
+            `[amexo] ${provider.id} failed after ${Date.now() - started}ms: ${String(error?.message || error).slice(0, 220)}`
+          );
           if (state.any) break;
         }
       }
-      controller.enqueue(sseLine({ type: 'error', message: String(lastErr || 'no provider available'), partial: state.any }));
-      controller.close();
-    }
+
+      if (requestAbort.signal.aborted) return;
+
+      if (state.any) {
+        emit(controller, state, { type: 'done', provider: 'partial' });
+      } else {
+        emit(controller, state, {
+          type: 'error',
+          message: String(lastError?.message || 'no_provider_available').slice(0, 240),
+          partial: false,
+        });
+      }
+
+      try {
+        controller.close();
+      } catch {
+        /* already closed */
+      }
+    },
+    cancel() {
+      // Client disconnected — stop in-flight provider requests right away.
+      requestAbort.abort();
+    },
   });
 
-  return new Response(stream, { headers: {
-    'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive'
-  }});
-};
+  return new Response(stream, {
+    headers: {
+      'content-type': 'text/event-stream; charset=utf-8',
+      'cache-control': 'no-cache, no-transform',
+      connection: 'keep-alive',
+      'x-accel-buffering': 'no',
+    },
+  });
+}
+
+export default async (req) => handleChatRequest(req);
 
 export const config = { path: '/api/chat' };

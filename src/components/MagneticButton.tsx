@@ -4,6 +4,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-moti
 interface MagneticProps {
   children: React.ReactNode;
   className?: string;
+  wrapperClassName?: string;
   strength?: number;
   href?: string;
   target?: string;
@@ -14,10 +15,15 @@ interface MagneticProps {
   type?: 'button' | 'submit' | 'reset';
 }
 
+/**
+ * Subtle magnetic pull for primary actions. Movement is tiny (max ~10px),
+ * springs back on leave, and is fully disabled for reduced motion / touch.
+ */
 export const MagneticButton: React.FC<MagneticProps> = ({
   children,
   className = '',
-  strength = 0.28,
+  wrapperClassName = 'inline-flex',
+  strength = 0.22,
   href,
   target,
   rel,
@@ -32,16 +38,17 @@ export const MagneticButton: React.FC<MagneticProps> = ({
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  const springX = useSpring(x, { stiffness: 260, damping: 20, mass: 0.5 });
-  const springY = useSpring(y, { stiffness: 260, damping: 20, mass: 0.5 });
+  const springX = useSpring(x, { stiffness: 260, damping: 22, mass: 0.55 });
+  const springY = useSpring(y, { stiffness: 260, damping: 22, mass: 0.55 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    x.set((e.clientX - centerX) * strength);
-    y.set((e.clientY - centerY) * strength);
+    const offsetX = e.clientX - (rect.left + rect.width / 2);
+    const offsetY = e.clientY - (rect.top + rect.height / 2);
+    // Clamp so large buttons never travel far.
+    x.set(Math.max(-12, Math.min(12, offsetX * strength)));
+    y.set(Math.max(-9, Math.min(9, offsetY * strength)));
   };
 
   const handleMouseLeave = () => {
@@ -79,9 +86,11 @@ export const MagneticButton: React.FC<MagneticProps> = ({
     <motion.div
       ref={ref}
       style={{ x: springX, y: springY }}
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+      transition={{ duration: 0.2 }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="inline-block"
+      className={wrapperClassName}
     >
       {content}
     </motion.div>

@@ -1,70 +1,148 @@
-import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { ArrowUpRight, Menu, Phone, X } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 import { CONTACT, NAV_ITEMS } from '../data/portfolioData';
-import { MagneticButton } from './MagneticButton';
+import { EASE_IN_OUT, EASE_OUT } from '../lib/motion';
+import { Asterisk } from './Asterisk';
 
-export const Navbar: React.FC = () => {
+type Theme = 'light' | 'dark';
+
+interface NavbarProps {
+  introDone: boolean;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 220,
-    damping: 32,
+    damping: 34,
     restDelta: 0.001,
   });
 
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('');
+  const [theme, setTheme] = useState<Theme>('light');
+  const [activeSection, setActiveSection] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
+
+  /* ------------------------------------------------ */
+  /*  Scroll state: compact header, theme, active link */
+  /* ------------------------------------------------ */
   useEffect(() => {
-    const onScroll = () => {
+    let ticking = false;
+
+    const measure = () => {
+      ticking = false;
       setScrolled(window.scrollY > 36);
+
+      // Theme under the header line.
+      const probeY = 76;
+      let nextTheme: Theme = 'light';
+      document.querySelectorAll<HTMLElement>('[data-nav-theme]').forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          nextTheme = el.dataset.navTheme === 'dark' ? 'dark' : 'light';
+        }
+      });
+      setTheme(nextTheme);
+
+      // Active section nearest the reading line.
+      const readingLine = window.innerHeight * 0.42;
+      let active = '';
+      NAV_ITEMS.forEach((item) => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= readingLine) active = item.id;
+      });
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) active = 'contact';
+      setActiveSection(active);
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(measure);
+      }
+    };
+
+    measure();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const sectionIds = NAV_ITEMS.map((item) => item.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (!elements.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '-25% 0px -55% 0px' }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    window.addEventListener('resize', onScroll);
     return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  /* ------------------------------------------------ */
+  /*  Mobile menu: scroll lock, inert background, Esc  */
+  /* ------------------------------------------------ */
+  const closeMenu = useCallback(() => {
+    setMobileOpen(false);
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      requestAnimationFrame(() => menuButtonRef.current?.focus());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    wasOpenRef.current = true;
+    const main = document.getElementById('main-content');
+    const footer = document.getElementById('site-footer');
+    main?.setAttribute('inert', '');
+    footer?.setAttribute('inert', '');
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      const firstLink = overlayRef.current?.querySelector<HTMLElement>('a');
+      firstLink?.focus({ preventScroll: true });
+    }, 260);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeMenu();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      main?.removeAttribute('inert');
+      footer?.removeAttribute('inert');
       document.body.style.overflow = '';
     };
-  }, [mobileOpen]);
+  }, [mobileOpen, closeMenu]);
 
   const scrollToSection = (id: string) => {
+    const wasOpen = mobileOpen;
     setMobileOpen(false);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    document.body.style.overflow = '';
+    const run = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+    };
+    if (wasOpen) {
+      window.setTimeout(run, 90);
+    } else {
+      run();
     }
   };
 
@@ -73,39 +151,56 @@ export const Navbar: React.FC = () => {
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
+  const isDark = mobileOpen || theme === 'dark';
+
   return (
     <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-[#101010]/88 backdrop-blur-md border-b border-[#292929]/90 py-3.5'
-            : 'bg-transparent py-5'
+      <motion.header
+        initial={prefersReducedMotion ? false : { y: -22, opacity: 0 }}
+        animate={introDone ? { y: 0, opacity: 1 } : { y: -22, opacity: 0 }}
+        transition={{ duration: 0.85, ease: EASE_OUT, delay: 0.05 }}
+        style={{ pointerEvents: introDone ? 'auto' : 'none' }}
+        className={`fixed inset-x-0 top-0 z-[100] transition-[background-color,border-color,color,backdrop-filter] duration-500 ${
+          isDark ? 'text-paper' : 'text-ink'
+        } ${
+          scrolled && !mobileOpen
+            ? isDark
+              ? 'border-b border-paper/10 bg-ink/80 backdrop-blur-md'
+              : 'border-b border-ink/10 bg-paper/80 backdrop-blur-md'
+            : 'border-b border-transparent bg-transparent'
         }`}
       >
-        {/* Understated Scroll Progress Indicator */}
+        {/* Reading progress hairline */}
         <motion.div
           aria-hidden="true"
           style={{ scaleX: prefersReducedMotion ? scrollYProgress : smoothProgress }}
-          className="fixed top-0 left-0 right-0 h-[2px] origin-left bg-[#FF4B26] z-[60]"
+          className="absolute top-0 right-0 left-0 h-[2px] origin-left bg-accent"
         />
 
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          {/* Brand Left */}
+        <div
+          className={`mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-5 transition-[padding] duration-500 sm:px-8 lg:px-12 ${
+            scrolled ? 'py-3' : 'py-4 sm:py-5'
+          }`}
+        >
+          {/* Brand */}
           <button
             type="button"
             onClick={scrollToTop}
-            data-cursor="pointer"
-            className="group flex items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4B26]"
+            aria-label="Mithesh Priyan M — back to top"
+            className="group flex shrink-0 items-center gap-2.5 text-left"
           >
-            <span className="inline-block h-2 w-2 rounded-full bg-[#FF4B26] transition-transform duration-300 group-hover:scale-125" />
-            <span className="font-display text-sm sm:text-[15px] font-semibold tracking-[0.06em] text-[#F5F3EE] uppercase">
-              MITHESH PRIYAN M
+            <Asterisk className="h-4 w-4 shrink-0 text-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-90" />
+            <span className="font-display text-[12px] leading-none font-black tracking-[0.08em] uppercase sm:text-[13px]">
+              Mithesh Priyan M
             </span>
           </button>
 
-          {/* Desktop Navigation Right */}
-          <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-7">
-            <ul className="flex items-center gap-6">
+          {/* Desktop navigation */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden items-center gap-5 xl:flex 2xl:gap-7"
+          >
+            <ul className="flex items-center gap-5 2xl:gap-7">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
@@ -116,17 +211,35 @@ export const Navbar: React.FC = () => {
                         e.preventDefault();
                         scrollToSection(item.id);
                       }}
-                      data-cursor="pointer"
-                      className={`relative py-1 text-[12px] font-medium tracking-[0.12em] uppercase transition-colors duration-200 ${
-                        isActive ? 'text-[#FFFFFF]' : 'text-[#B8B8B2] hover:text-[#FFFFFF]'
-                      }`}
+                      aria-current={isActive ? 'location' : undefined}
+                      className="group relative inline-block py-1 text-[11px] font-medium tracking-[0.14em] uppercase"
                     >
-                      {item.label}
+                      <span className="relative block h-[12px] overflow-hidden leading-[12px]">
+                        <span
+                          className={`block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full ${
+                            isActive ? 'text-current' : 'text-current/60 group-hover:text-current'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 block translate-y-full text-accent transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0"
+                        >
+                          {item.label}
+                        </span>
+                      </span>
+
                       {isActive && (
                         <motion.span
-                          layoutId="nav-active-dot"
-                          className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#FF4B26]"
-                          transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                          layoutId="nav-active-line"
+                          aria-hidden="true"
+                          className="absolute -bottom-0.5 left-0 h-[2px] w-full bg-accent"
+                          transition={
+                            prefersReducedMotion
+                              ? { duration: 0 }
+                              : { type: 'spring', stiffness: 380, damping: 32 }
+                          }
                         />
                       )}
                     </a>
@@ -135,122 +248,185 @@ export const Navbar: React.FC = () => {
               })}
             </ul>
 
-            <div className="h-4 w-px bg-[#292929]" aria-hidden="true" />
+            <span aria-hidden="true" className="h-4 w-px bg-current opacity-20" />
 
             <a
-              href={CONTACT.phoneHref}
-              data-cursor="pointer"
-              className="font-mono-meta text-[12px] tracking-[0.04em] text-[#B8B8B2] transition-colors hover:text-[#FFFFFF]"
-            >
-              {CONTACT.phoneDisplay}
-            </a>
-
-            <MagneticButton
               href={CONTACT.whatsappGeneral}
               target="_blank"
               rel="noopener noreferrer"
-              cursorText="CHAT"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F3EE] px-4 py-2 text-[12px] font-semibold tracking-[0.08em] text-[#101010] uppercase transition-colors duration-200 hover:bg-[#FF4B26] hover:text-[#FFFFFF]"
+              className={`group inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors duration-300 ${
+                isDark
+                  ? 'bg-paper text-ink hover:bg-accent hover:text-white'
+                  : 'bg-ink text-paper hover:bg-accent hover:text-white'
+              }`}
             >
-              <span>LET&apos;S TALK</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </MagneticButton>
+              <span>Let&apos;s Talk</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </a>
           </nav>
 
-          {/* Tablet / Mobile Controls */}
+          {/* Tablet / mobile controls */}
           <div className="flex items-center gap-3 xl:hidden">
             <a
               href={CONTACT.whatsappGeneral}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#F5F3EE] px-3.5 py-2 text-[11px] font-semibold tracking-[0.08em] text-[#101010] uppercase transition-colors hover:bg-[#FF4B26] hover:text-[#FFFFFF]"
+              className={`hidden items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors duration-300 sm:inline-flex ${
+                isDark
+                  ? 'bg-paper text-ink hover:bg-accent hover:text-white'
+                  : 'bg-ink text-paper hover:bg-accent hover:text-white'
+              }`}
             >
-              <span>LET&apos;S TALK</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Let&apos;s Talk</span>
+              <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
             </a>
 
             <button
+              ref={menuButtonRef}
               type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
+              onClick={() => (mobileOpen ? closeMenu() : setMobileOpen(true))}
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation-overlay"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#292929] bg-[#101010]/90 text-[#F5F3EE] transition-colors hover:border-[#FF4B26]"
+              className={`relative z-[110] flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-300 ${
+                isDark
+                  ? 'border-paper/20 text-paper hover:border-accent'
+                  : 'border-ink/20 text-ink hover:border-accent'
+              }`}
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <span className="relative block h-[11px] w-[18px]" aria-hidden="true">
+                <span
+                  className={`absolute top-0 left-0 h-px w-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    mobileOpen ? 'translate-y-[5px] rotate-45' : ''
+                  }`}
+                />
+                <span
+                  className={`absolute bottom-0 left-0 h-px w-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    mobileOpen ? '-translate-y-[5px] -rotate-45' : ''
+                  }`}
+                />
+              </span>
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
-      {/* Mobile Navigation Overlay */}
+      {/* Full-screen mobile / tablet menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
             id="mobile-navigation-overlay"
+            ref={overlayRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Mobile Navigation"
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-[#101010] px-6 pt-24 pb-8 overflow-y-auto xl:hidden"
+            aria-label="Site menu"
+            initial={prefersReducedMotion ? { opacity: 0 } : { clipPath: 'inset(0% 0% 100% 0%)' }}
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : { clipPath: 'inset(0% 0% 0% 0%)' }
+            }
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0, transition: { duration: 0.2 } }
+                : {
+                    clipPath: 'inset(0% 0% 100% 0%)',
+                    transition: { duration: 0.5, ease: EASE_IN_OUT },
+                  }
+            }
+            transition={{ duration: 0.68, ease: EASE_IN_OUT }}
+            className="fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-ink px-5 pt-24 pb-8 text-paper sm:px-8 xl:hidden"
           >
-            <nav aria-label="Mobile Menu">
-              <ul className="divide-y divide-[#292929] border-t border-b border-[#292929]">
+            {/* Faint editorial column guides */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, rgba(243,239,231,0.05) 1px, transparent 1px)',
+                backgroundSize: '25% 100%',
+              }}
+            />
+
+            <nav aria-label="Site sections" className="relative flex-1">
+              <ul className="border-t border-paper/12">
                 {NAV_ITEMS.map((item, idx) => (
-                  <motion.li
-                    key={item.id}
-                    initial={prefersReducedMotion ? false : { opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.04 * idx, duration: 0.35 }}
-                  >
-                    <a
-                      href={`#${item.id}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollToSection(item.id);
+                  <li key={item.id} className="overflow-hidden border-b border-paper/12">
+                    <motion.div
+                      initial={prefersReducedMotion ? false : { y: '114%' }}
+                      animate={{ y: '0%' }}
+                      transition={{
+                        duration: 0.85,
+                        ease: EASE_OUT,
+                        delay: prefersReducedMotion ? 0 : 0.16 + idx * 0.05,
                       }}
-                      className="flex items-baseline justify-between py-4 text-[#F5F3EE] transition-colors hover:text-[#FF4B26]"
                     >
-                      <span className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">
-                        {item.label}
-                      </span>
-                      <span className="font-mono-meta text-xs text-[#B8B8B2]">{item.number}</span>
-                    </a>
-                  </motion.li>
+                      <a
+                        href={`#${item.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          scrollToSection(item.id);
+                        }}
+                        className="group flex items-baseline justify-between gap-4 py-3 sm:py-3.5"
+                      >
+                        <span className="font-display text-[clamp(1.85rem,5.6vh,3rem)] leading-[0.95] font-bold tracking-[-0.04em] uppercase transition-[color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 group-hover:text-accent">
+                          {item.label}
+                        </span>
+                        <span className="font-mono-meta text-[10px] tracking-[0.16em] text-fog transition-colors duration-300 group-hover:text-accent">
+                          {item.number}
+                        </span>
+                      </a>
+                    </motion.div>
+                  </li>
                 ))}
               </ul>
             </nav>
 
-            <div className="mt-8 space-y-5">
-              <div className="flex flex-col gap-2">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: EASE_OUT, delay: prefersReducedMotion ? 0 : 0.5 }}
+              className="relative mt-8 grid gap-6 border-t border-paper/12 pt-6 sm:grid-cols-2 sm:items-end"
+            >
+              <div className="space-y-2">
+                <p className="font-mono-meta text-[10px] tracking-[0.16em] text-fog uppercase">
+                  Direct line
+                </p>
                 <a
                   href={CONTACT.phoneHref}
-                  className="inline-flex items-center gap-2 font-mono-meta text-sm text-[#F5F3EE] hover:text-[#FF4B26]"
+                  className="block font-display text-xl font-bold transition-colors hover:text-accent"
                 >
-                  <Phone className="h-4 w-4 text-[#FF4B26]" aria-hidden="true" />
-                  <span>{CONTACT.phoneDisplay}</span>
+                  {CONTACT.phoneDisplay}
                 </a>
                 <a
                   href={CONTACT.emailHref}
-                  className="text-sm text-[#B8B8B2] hover:text-[#FFFFFF]"
+                  className="block text-sm break-all text-fog transition-colors hover:text-paper"
                 >
                   {CONTACT.email}
                 </a>
               </div>
 
-              <a
-                href={CONTACT.whatsappGeneral}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FF4B26] px-6 py-4 text-sm font-semibold tracking-[0.08em] text-[#FFFFFF] uppercase"
-              >
-                <span>LET&apos;S TALK</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
+              <div className="flex flex-col gap-3 sm:items-end">
+                <a
+                  href={CONTACT.whatsappGeneral}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-xs font-semibold tracking-[0.12em] text-white uppercase transition-colors duration-300 hover:bg-paper hover:text-ink"
+                >
+                  <span>Let&apos;s Talk</span>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+                <p className="font-mono-meta text-[10px] tracking-[0.14em] text-fog uppercase">
+                  Bengaluru, India · Available for select projects
+                </p>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

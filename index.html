@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,7 +8,7 @@
       name="description"
       content="Independent creative web developer based in Bengaluru, India. Designing and building distinctive, high-performance websites, custom digital experiences, and interactive brand platforms."
     />
-    <meta name="theme-color" content="#101010" />
+    <meta name="theme-color" content="#F3EFE7" />
     <meta name="robots" content="index, follow" />
 
     <!-- Open Graph -->
@@ -32,20 +32,21 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101010'/%3E%3Ctext x='28' y='44' text-anchor='middle' font-family='system-ui,sans-serif' font-size='34' font-weight='700' fill='%23F5F3EE'%3EM%3C/text%3E%3Ccircle cx='49' cy='40' r='5' fill='%23FF4B26'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311100E'/%3E%3Ctext x='28' y='44' text-anchor='middle' font-family='system-ui,sans-serif' font-size='34' font-weight='700' fill='%23F3EFE7'%3EM%3C/text%3E%3Ccircle cx='49' cy='40' r='5' fill='%23FF4B26'/%3E%3C/svg%3E"
     />
     <link rel="alternate icon" type="image/png" href="/assets/favicon.png" />
     <link rel="apple-touch-icon" href="/assets/favicon.png" />
 
-    <!-- Typography: Space Grotesk, Satoshi, Inter, JetBrains Mono -->
+    <!-- Typography: Satoshi (display), Instrument Serif (editorial accent), Inter (body), JetBrains Mono (meta) -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap"
       rel="stylesheet"
     />
     <link
-      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
 
@@ -67,8 +68,14 @@
       }
     </script>
   </head>
-  <body class="bg-[#101010] text-[#F5F3EE] antialiased selection:bg-[#FF4B26] selection:text-[#FFFFFF]">
+  <body class="bg-[#F3EFE7] text-[#11100E] antialiased">
     <div id="root"></div>
+    <noscript>
+      <div style="padding: 2rem; font-family: sans-serif">
+        Mithesh Priyan M — Independent Creative Web Developer, Bengaluru, India. Reach out at
+        m.mitheshpriyan11@gmail.com or +91 78924 94411.
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

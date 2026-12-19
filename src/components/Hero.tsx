@@ -1,137 +1,198 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { CONTACT } from '../data/portfolioData';
+import { EASE_OUT, riseUp, staggerContainer } from '../lib/motion';
 import { HeroSculpture } from './HeroSculpture';
 import { MagneticButton } from './MagneticButton';
 import { SplitReveal } from './SplitReveal';
+import { Asterisk } from './Asterisk';
 
-const MARQUEE_ITEMS = [
+const TICKER_ITEMS = [
   'CREATIVE WEB DESIGN',
   'FRONTEND ARCHITECTURE',
   'INTERACTION SYSTEMS',
   'AI INTEGRATION',
+  'E-COMMERCE PLATFORMS',
   'BENGALURU, INDIA',
-  '6 PRODUCTION PLATFORMS',
 ];
 
-export const Hero: React.FC = () => {
+interface HeroProps {
+  /** Becomes true the moment the preloader curtain starts lifting. */
+  introDone: boolean;
+}
+
+export const Hero: React.FC<HeroProps> = ({ introDone }) => {
   const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  // Subtle depth only — no zooming, no pinning, no scroll hijack.
+  const textY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const visualY = useTransform(scrollYProgress, [0, 1], [0, 70]);
 
   const scrollToWork = (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
     const el = document.getElementById('work');
     if (el) {
-      el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
   };
 
   return (
     <section
       id="hero"
-      className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#101010] pt-24 sm:pt-28 text-[#F5F3EE]"
+      ref={heroRef}
+      data-nav-theme="light"
+      aria-label="Introduction"
+      className="relative flex min-h-[100svh] flex-col overflow-hidden bg-paper text-ink"
     >
-      {/* Coherent Cursor-Reactive Geometric Sculpture */}
-      <HeroSculpture />
+      {/* Pointer-reactive orbital drawing */}
+      <motion.div
+        aria-hidden="true"
+        style={prefersReducedMotion ? undefined : { y: visualY }}
+        className="pointer-events-none absolute inset-0"
+      >
+        <HeroSculpture />
+      </motion.div>
 
-      {/* Subtle architectural edge vignette so typography stays razor legible */}
+      {/* Soft paper seam above the ticker */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#101010]/45 via-transparent to-[#101010]/85"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent to-paper"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-5 sm:px-8 lg:px-12 pb-10 sm:pb-14">
-        {/* Small Editorial Introduction Row */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-5 pt-24 pb-8 sm:px-8 sm:pt-28 sm:pb-10 lg:px-12 lg:pt-32">
+        {/* Editorial meta rail */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-b border-[#292929] pb-4 pt-2"
+          animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          transition={{ duration: 0.7, ease: EASE_OUT, delay: 0.15 }}
+          className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2.5 border-b border-ink/15 pb-4 font-mono-meta text-[10px] tracking-[0.16em] uppercase sm:text-[11px]"
         >
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 font-mono-meta text-[11px] tracking-[0.14em] text-[#B8B8B2] uppercase">
-            <span>INDEPENDENT CREATIVE DEVELOPER</span>
-            <span className="hidden sm:inline text-[#292929]">/</span>
-            <span>BASED IN BENGALURU, INDIA</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink/70">
+            <span>Independent Creative Developer</span>
+            <span aria-hidden="true" className="text-ink/25">
+              /
+            </span>
+            <span>Bengaluru, India</span>
           </div>
 
-          <div className="inline-flex items-center gap-2 font-mono-meta text-[11px] tracking-[0.14em] text-[#F5F3EE] uppercase">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF4B26] opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF4B26]" />
+          <div className="inline-flex items-center gap-2 text-ink">
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70 motion-reduce:animate-none" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
             </span>
-            <span>AVAILABLE FOR SELECT PROJECTS</span>
+            <span>Available for select projects — 2026</span>
           </div>
         </motion.div>
 
-        {/* Massive Editorial Headline */}
-        <div className="my-auto py-8 sm:py-12 lg:py-14">
-          <h1 className="font-display font-bold uppercase tracking-[-0.04em] leading-[0.89] text-[clamp(2.85rem,8.8vw,9.2rem)]">
+        {/* Oversized headline — the main event */}
+        <motion.div
+          style={prefersReducedMotion ? undefined : { y: textY }}
+          className="flex flex-1 flex-col justify-center py-10 sm:py-12 lg:py-10"
+        >
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            transition={{ duration: 0.65, ease: EASE_OUT, delay: 0.25 }}
+            className="mb-6 flex items-center gap-3 font-mono-meta text-[10px] tracking-[0.18em] text-stone uppercase sm:mb-8"
+          >
+            <span aria-hidden="true" className="h-px w-8 bg-accent" />
+            <span>Portfolio — Selected Works</span>
+          </motion.p>
+
+          <h1 className="font-display text-[clamp(2.25rem,8.4vw,8.75rem)] leading-[0.84] font-black tracking-[-0.055em] uppercase">
             <SplitReveal
               immediate
-              lines={['BUILD DIGITAL', 'EXPERIENCES THAT', 'LOOK EXPENSIVE.']}
-              accentWord="EXPENSIVE."
-              accentClassName="text-[#FF4B26]"
-              lineClassName="nth-[2]:md:pl-[6vw] nth-[3]:md:pl-[2vw]"
+              active={introDone}
+              lines={['BUILD DIGITAL', 'EXPERIENCES THAT', 'LOOK expensive.']}
+              accentWord="expensive."
+              lineClassNames={['', 'md:pl-[7.5vw]', 'md:pl-[1.5vw]']}
+              delay={0.1}
+              stagger={0.055}
             />
           </h1>
-        </div>
+        </motion.div>
 
-        {/* Supporting Copy & Primary / Secondary CTAs */}
+        {/* Supporting copy + actions */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="grid grid-cols-1 gap-8 border-t border-[#292929] pt-7 lg:grid-cols-12 lg:items-end"
+          initial="hidden"
+          animate={introDone ? 'show' : 'hidden'}
+          variants={staggerContainer(0.12, 0.55)}
+          className="grid grid-cols-1 gap-8 border-t border-ink/15 pt-6 lg:grid-cols-12 lg:items-end lg:gap-10"
         >
-          <div className="lg:col-span-6 space-y-1.5">
-            <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[#F5F3EE]/90">
+          <motion.div variants={riseUp} className="space-y-2 lg:col-span-6">
+            <p className="max-w-xl text-base leading-relaxed text-ink/85 sm:text-lg">
               I design and develop distinctive digital experiences for brands and businesses that
               want to stand out.
             </p>
-            <p className="text-sm sm:text-base text-[#B8B8B2]">
+            <p className="text-sm text-stone sm:text-[15px]">
               Independent creative developer based in Bengaluru, India.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="lg:col-span-6 flex flex-wrap items-center gap-4 lg:justify-end">
+          <motion.div
+            variants={riseUp}
+            className="flex flex-wrap items-center gap-3 sm:gap-4 lg:col-span-6 lg:justify-end"
+          >
             <MagneticButton
               href={CONTACT.whatsappGeneral}
               target="_blank"
               rel="noopener noreferrer"
-              cursorText="START"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#FF4B26] px-7 py-4 text-xs sm:text-sm font-semibold tracking-[0.1em] text-[#FFFFFF] uppercase transition-all duration-200 hover:bg-[#FFFFFF] hover:text-[#101010]"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-4 text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition-colors duration-300 hover:bg-ink sm:text-xs"
             >
-              <span>LET&apos;S BUILD SOMETHING</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <span>Let&apos;s Build Something</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </MagneticButton>
 
             <MagneticButton
               href="#work"
               onClick={scrollToWork}
-              cursorText="WORK"
-              className="inline-flex items-center gap-2.5 rounded-full border border-[#292929] bg-[#101010]/70 px-7 py-4 text-xs sm:text-sm font-semibold tracking-[0.1em] text-[#F5F3EE] uppercase transition-all duration-200 hover:border-[#F5F3EE] hover:bg-[#F5F3EE] hover:text-[#101010]"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-ink/20 px-7 py-4 text-[11px] font-semibold tracking-[0.12em] text-ink uppercase transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-paper sm:text-xs"
             >
-              <span>EXPLORE MY WORK</span>
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              <span>Explore My Work</span>
+              <ArrowDown
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5"
+              />
             </MagneticButton>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
 
-      {/* Editorial Ticker Seam */}
-      <div className="relative z-10 border-t border-[#292929] bg-[#101010] py-3.5 overflow-hidden">
-        <div className="animate-marquee">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+      {/* Editorial ticker seam */}
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0 }}
+        animate={introDone ? { opacity: 1 } : { opacity: 0 }}
+        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.65 }}
+        className="relative z-10 overflow-hidden border-t border-ink/10 bg-ink py-3.5 text-paper"
+      >
+        <div className="animate-marquee" aria-hidden="true">
+          {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
             <div
               key={idx}
-              className="flex items-center gap-8 pr-8 font-mono-meta text-[11px] tracking-[0.18em] text-[#B8B8B2] uppercase whitespace-nowrap"
+              className="flex items-center gap-7 pr-7 font-mono-meta text-[10px] tracking-[0.18em] whitespace-nowrap uppercase sm:text-[11px]"
             >
               <span>{item}</span>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FF4B26]" aria-hidden="true" />
+              <Asterisk
+                className={`h-2.5 w-2.5 shrink-0 ${idx % 3 === 1 ? 'text-paper/40' : 'text-accent'}`}
+              />
             </div>
           ))}
         </div>
-      </div>
+        <span className="sr-only">
+          Creative Web Design, Frontend Architecture, Interaction Systems, AI Integration,
+          E-commerce Platforms, Bengaluru India
+        </span>
+      </motion.div>
     </section>
   );
 };

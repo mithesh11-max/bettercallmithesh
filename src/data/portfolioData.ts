@@ -38,113 +38,132 @@ export interface ProjectItem {
   index: string;
   title: string;
   industry: string;
-  category: 'industrial-architecture' | 'brand-studio' | 'healthcare-luxury';
   description: string;
   image: string;
+  imageAlt: string;
   liveUrl?: string;
   displayDomain: string;
   statusLabel: string;
   tags: string[];
-  layout: 'featured-full' | 'wide-left' | 'compact-right' | 'compact-left' | 'wide-right' | 'case-study';
-  themeSurface: 'steel' | 'ink' | 'clinical' | 'ivory' | 'architectural' | 'editorial';
+  /** Client brand colour used only for tiny accents inside that project's presentation. */
+  accent: string;
+  /** Aspect treatment matched to the real screenshot's native proportions. */
+  aspect: string;
+  archived?: boolean;
 }
 
 export const PROJECTS: ProjectItem[] = [
   {
     id: 'rs-precision-shafts',
     index: '01',
-    title: 'RS PRECISION SHAFTS',
+    title: 'RS Precision Shafts',
     industry: 'Industrial Manufacturing',
-    category: 'industrial-architecture',
     description:
-      'Corporate website architecture and product catalogue for a precision engineering manufacturer.',
+      'Corporate website architecture and product catalogue for a precision engineering manufacturer — built to make heavy-industry capability feel credible at first glance.',
     image: '/assets/work/01-rs-precision-shafts.jpg',
+    imageAlt: 'RS Precision Shafts live website homepage showing precision engineered shafts for critical industries',
     liveUrl: 'https://www.rsprecisionshafts.in/',
     displayDomain: 'www.rsprecisionshafts.in',
     statusLabel: 'LIVE WEBSITE',
     tags: ['Web Architecture', 'Product Catalogue', 'Performance'],
-    layout: 'featured-full',
-    themeSurface: 'steel',
+    accent: '#4C9AFF',
+    aspect: 'aspect-[21/10]',
   },
   {
     id: 'imitation-tattoo-studio',
     index: '02',
-    title: 'IMITATION TATTOO STUDIO',
-    industry: 'Studio & Art',
-    category: 'brand-studio',
+    title: 'Imitation Tattoo Studio',
+    industry: 'Tattoo Art & Studio',
     description:
-      'An expressive dark-themed digital experience showcasing custom tattoo artistry and studio services.',
+      'An expressive, dark-themed digital home for a Bengaluru tattoo studio — art, artists, process and bookings held inside a confident editorial frame.',
     image: '/assets/work/03-imitation.jpg',
+    imageAlt: 'Imitation Tattoo Studio live website homepage with oversized typography on a dark background',
     liveUrl: 'https://imitation1.netlify.app/',
     displayDomain: 'imitation1.netlify.app',
     statusLabel: 'LIVE WEBSITE',
     tags: ['Art Direction', 'Dark Interface', 'Booking Flow'],
-    layout: 'wide-left',
-    themeSurface: 'ink',
+    accent: '#F3EFE7',
+    aspect: 'aspect-[16/11]',
   },
   {
     id: 'ismile-dental-care',
     index: '03',
-    title: 'ISMILE DENTAL CARE',
+    title: 'iSmile Dental Care',
     industry: 'Healthcare',
-    category: 'healthcare-luxury',
     description:
-      'A patient-focused website presenting specialized dental treatments, consultations and clinic information.',
+      'A calm, patient-first website for a dental care and implant centre — specialised treatments, dentists and same-week appointment information in one clear experience.',
     image: '/assets/work/04-my-smile-care.jpg',
+    imageAlt: 'iSmile Dental Care live website homepage with the headline Your smile. Your confidence. Our care.',
     liveUrl: 'https://mysmilecare1.netlify.app/',
     displayDomain: 'mysmilecare1.netlify.app',
     statusLabel: 'LIVE WEBSITE',
-    tags: ['Healthcare UX', 'Treatment Showcase', 'Consultations'],
-    layout: 'compact-right',
-    themeSurface: 'clinical',
+    tags: ['Healthcare UX', 'Treatment Showcase', 'Appointments'],
+    accent: '#8FD9C9',
+    aspect: 'aspect-[21/10]',
   },
   {
     id: 'in-design-fabrics',
     index: '04',
-    title: 'IN DESIGN FABRICS',
+    title: 'IN DESIGN Fabrics',
     industry: 'Luxury Textiles',
-    category: 'healthcare-luxury',
     description:
-      'A premium digital catalogue for designer fabrics, couture materials and bespoke bridal textiles.',
+      'A premium digital catalogue for designer fabrics, couture materials and bespoke bridal textiles — restrained styling that lets the product lead.',
     image: '/assets/work/05-in-design-fabrics.jpg',
+    imageAlt: 'IN DESIGN Fabrics website screenshot showing the Woven for Grandeur homepage over silk and embroidery',
     liveUrl: 'https://www.indesignfabrics.com/',
     displayDomain: 'www.indesignfabrics.com',
-    statusLabel: 'LIVE WEBSITE',
+    statusLabel: 'ARCHIVED BUILD',
     tags: ['Luxury Catalogue', 'Editorial Positioning', 'Direct Inquiry'],
-    layout: 'compact-left',
-    themeSurface: 'ivory',
+    accent: '#C9A15C',
+    aspect: 'aspect-[21/8]',
+    archived: true,
   },
   {
     id: 'home-studios',
     index: '05',
-    title: 'HOME STUDIOS',
+    title: 'Home Studios',
     industry: 'Architecture & Construction',
-    category: 'industrial-architecture',
     description:
-      'A digital platform showcasing real-size 1:1 scale 3D walkthrough experiences, architecture and construction services.',
+      'A digital platform showcasing real-size 1:1 scale 3D walkthrough experiences — letting clients walk through their future home before a single brick is laid.',
     image: '/assets/work/06-home-studios.jpg',
+    imageAlt: 'Home Studios website homepage with large HOME STUDIOS typography over a dark architectural visual',
     liveUrl: 'https://homestudios.vercel.app/',
     displayDomain: 'homestudios.vercel.app',
     statusLabel: 'LIVE WEBSITE',
     tags: ['1:1 3D Walkthroughs', 'Architecture', 'Custom Frontend'],
-    layout: 'wide-right',
-    themeSurface: 'architectural',
+    accent: '#BDD46E',
+    aspect: 'aspect-[21/10]',
+  },
+  {
+    id: 'chandnis-academy',
+    index: '06',
+    title: "Chandni's Academy",
+    industry: 'Education & Corporate Training',
+    description:
+      'A communication, confidence and leadership coaching platform in HSR Layout, Bengaluru — presenting spoken English, public speaking and corporate training programmes.',
+    image: '/assets/work/07-chandnis-academy.jpg',
+    imageAlt: "Chandni's Academy live website homepage showing Learn Today. Lead Tomorrow. and Speak with confidence.",
+    liveUrl: 'https://chandinisacademy.vercel.app/',
+    displayDomain: 'chandinisacademy.vercel.app',
+    statusLabel: 'LIVE WEBSITE',
+    tags: ['Brand Platform', 'Programme Architecture', 'Local SEO'],
+    accent: '#D852CE',
+    aspect: 'aspect-[21/10]',
   },
   {
     id: 'nayak-associates',
-    index: '06',
-    title: 'NAYAK ASSOCIATES',
+    index: '07',
+    title: 'Nayak Associates',
     industry: 'Legal & Real Estate',
-    category: 'brand-studio',
     description:
-      'A high-trust digital platform for Bengaluru-based real estate and property law consultancy.',
+      'A high-trust digital presence for a Bengaluru-based real estate consulting and property law practice — editorial structure, lead capture and clear advisory positioning.',
     image: '/assets/work/02-nayak-associates.jpg',
-    liveUrl: undefined,
-    displayDomain: 'CASE STUDY · LIVE URL PENDING',
+    imageAlt: 'Nayak Associates website design showing the headline Your next address, properly mapped',
+    displayDomain: 'PRIVATE BUILD · NO PUBLIC URL',
     statusLabel: 'CASE STUDY',
     tags: ['Advisory UX', 'Editorial Layout', 'Lead Capture'],
-    layout: 'case-study',
-    themeSurface: 'editorial',
+    accent: '#FF5B5B',
+    aspect: 'aspect-[16/11]',
   },
 ];
 
@@ -158,39 +177,44 @@ export interface ServiceItem {
 export const SERVICES: ServiceItem[] = [
   {
     number: '01',
-    title: 'CREATIVE WEB DESIGN',
+    title: 'Creative Web Design',
     description:
-      'Distinctive visual identities, art direction, layout systems and custom website experiences.',
+      'Distinctive visual identities, art direction, layout systems and custom website experiences — designed around your business, not a template.',
     deliverables: ['Art Direction', 'Typography Systems', 'Editorial Layouts'],
   },
   {
     number: '02',
-    title: 'FRONTEND DEVELOPMENT',
-    description: 'Responsive, scalable and performance-focused web development.',
+    title: 'Frontend Development',
+    description:
+      'Responsive, scalable and performance-focused frontend engineering — clean code that behaves impeccably on every screen.',
     deliverables: ['React & TypeScript', 'Semantic HTML / CSS', 'Core Web Vitals'],
   },
   {
     number: '03',
-    title: 'INTERACTION DESIGN',
-    description: 'Purposeful motion, micro-interactions and engaging user experiences.',
+    title: 'Interaction Design',
+    description:
+      'Purposeful motion, micro-interactions and scroll choreography that guide attention and make an interface feel alive.',
     deliverables: ['GSAP & Framer Motion', 'Scroll Choreography', 'Custom Cursors'],
   },
   {
     number: '04',
-    title: 'E-COMMERCE & BUSINESS WEBSITES',
-    description: 'Product catalogues, brand websites and business platforms designed to convert.',
+    title: 'E-commerce & Business Websites',
+    description:
+      'Product catalogues, brand websites and business platforms structured to present clearly and convert confidently.',
     deliverables: ['Product Showcases', 'WhatsApp & Lead Flows', 'Brand Credibility'],
   },
   {
     number: '05',
-    title: 'AI INTEGRATION',
-    description: 'Conversational assistants, AI-powered experiences and intelligent website features.',
+    title: 'AI Integration',
+    description:
+      'Conversational assistants, AI-powered experiences and intelligent website features built around your actual knowledge.',
     deliverables: ['Custom AI Assistants', 'Serverless LLM Proxies', 'Knowledge Engines'],
   },
   {
     number: '06',
-    title: 'DEPLOYMENT & OPTIMIZATION',
-    description: 'Hosting, domain integration, SEO foundations, performance and launch support.',
+    title: 'Deployment & Optimization',
+    description:
+      'Hosting, domain integration, SEO foundations, performance tuning and a clean launch handover.',
     deliverables: ['Netlify / Vercel Edge', 'Technical SEO', 'Launch Handover'],
   },
 ];
@@ -206,25 +230,29 @@ export const PROCESS_STAGES: ProcessStage[] = [
   {
     number: '01',
     title: 'DISCOVER',
-    description: 'Understanding the business, goals, audience and requirements.',
+    description:
+      'Understanding the business, goals, audience and requirements before a single pixel is placed.',
     focus: 'Briefing & Strategy',
   },
   {
     number: '02',
     title: 'DESIGN',
-    description: 'Developing the creative direction, visual language, layouts and interactions.',
+    description:
+      'Developing the creative direction, visual language, layouts and interactions that make the brand distinctive.',
     focus: 'Art Direction & UI',
   },
   {
     number: '03',
     title: 'DEVELOP',
-    description: 'Building the website with responsive frontend architecture and refined interactions.',
+    description:
+      'Building the website with responsive frontend architecture and refined, performant interactions.',
     focus: 'Engineering & Motion',
   },
   {
     number: '04',
     title: 'LAUNCH',
-    description: 'Testing, optimizing, deploying and handing over the completed website.',
+    description:
+      'Testing, optimising, deploying and handing over a complete website that is ready to grow.',
     focus: 'QA, SEO & Go-Live',
   },
 ];
@@ -235,6 +263,7 @@ export interface PricingPackage {
   tier: string;
   subtitle: string;
   price: string;
+  originalPrice?: string;
   badge?: string;
   featured?: boolean;
   ctaLabel: string;
@@ -248,6 +277,7 @@ export const PRICING_PACKAGES: PricingPackage[] = [
     tier: 'STARTER',
     subtitle: 'LANDING PLATFORM',
     price: '₹8,000+',
+    originalPrice: '₹15,000',
     ctaLabel: 'CHOOSE STARTER',
     includes: [
       'Single high-impact landing page.',
@@ -262,7 +292,8 @@ export const PRICING_PACKAGES: PricingPackage[] = [
     code: 'PACKAGE 02',
     tier: 'BUSINESS',
     subtitle: 'COMPLETE BRAND WEBSITE',
-    price: '₹18,000+',
+    price: '₹11,000+',
+    originalPrice: '₹18,000',
     badge: 'MOST POPULAR',
     featured: true,
     ctaLabel: 'CHOOSE BUSINESS',

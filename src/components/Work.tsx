@@ -1,357 +1,311 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Lock } from 'lucide-react';
-import { PROJECTS, ProjectItem } from '../data/portfolioData';
+import { CONTACT, PROJECTS, type ProjectItem } from '../data/portfolioData';
+import { EASE_OUT } from '../lib/motion';
+import { SectionLabel } from './SectionLabel';
 import { SplitReveal } from './SplitReveal';
+import { RevealImage } from './RevealImage';
 
-type FilterValue = 'all' | ProjectItem['category'];
-
-const FILTERS: { label: string; value: FilterValue }[] = [
-  { label: 'ALL WORK', value: 'all' },
-  { label: 'INDUSTRY & ARCHITECTURE', value: 'industrial-architecture' },
-  { label: 'BRAND & STUDIO', value: 'brand-studio' },
-  { label: 'HEALTHCARE & LUXURY', value: 'healthcare-luxury' },
-];
-
-const SURFACE_STYLES: Record<
-  ProjectItem['themeSurface'],
+/**
+ * Per-project editorial treatment. Every project keeps the same information
+ * hierarchy (meta → title → story → tags → link) but its own scale, type
+ * temperament and column rhythm so the index reads like a magazine, not cards.
+ */
+const PRESENTATION: Record<
+  string,
   {
-    frame: string;
-    chrome: string;
-    chromeText: string;
-    dot: string;
-    aspect: string;
+    titleClass: string;
+    imageCols: string;
+    bodyCols: string;
+    titleColor?: boolean;
   }
 > = {
-  steel: {
-    frame: 'border-[#292929] bg-[#16181D] group-hover:border-[#FF4B26]/80',
-    chrome: 'border-[#292929] bg-[#111317]',
-    chromeText: 'text-[#B8B8B2]',
-    dot: 'bg-[#3B82F6]/60 group-hover:bg-[#FF4B26]',
-    aspect: 'aspect-[16/9] lg:aspect-[21/9]',
+  'rs-precision-shafts': {
+    titleClass:
+      'font-display text-[clamp(2.15rem,4.5vw,4.5rem)] leading-[0.88] font-black uppercase tracking-[-0.045em]',
+    imageCols: 'lg:col-span-8 lg:col-start-1 lg:order-1',
+    bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-10',
   },
-  ink: {
-    frame: 'border-[#2E2E2E] bg-[#0B0B0B] group-hover:border-[#FF4B26]/80',
-    chrome: 'border-[#262626] bg-[#101010]',
-    chromeText: 'text-[#B8B8B2]',
-    dot: 'bg-[#F5F3EE]/40 group-hover:bg-[#FF4B26]',
-    aspect: 'aspect-[16/10] lg:aspect-[16/11]',
+  'imitation-tattoo-studio': {
+    titleClass:
+      'font-serif text-[clamp(2.4rem,5vw,5rem)] leading-[0.9] font-normal italic tracking-[-0.025em]',
+    imageCols: 'lg:col-span-7 lg:col-start-6 lg:order-2',
+    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-6',
   },
-  clinical: {
-    frame: 'border-[#E5E5E0]/25 bg-[#0F2726] group-hover:border-[#FF4B26]',
-    chrome: 'border-[#FFFFFF]/15 bg-[#0A1E1D]',
-    chromeText: 'text-[#D6EAE8]',
-    dot: 'bg-[#4FD1C5]/70 group-hover:bg-[#FF4B26]',
-    aspect: 'aspect-[4/3] lg:aspect-[5/4]',
+  'ismile-dental-care': {
+    titleClass:
+      'font-display text-[clamp(2.05rem,4.2vw,4.2rem)] leading-[0.92] font-bold uppercase tracking-[-0.03em]',
+    imageCols: 'lg:col-span-7 lg:col-start-1 lg:order-1',
+    bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-12',
   },
-  ivory: {
-    frame: 'border-[#F5F3EE]/30 bg-[#F5F3EE] group-hover:border-[#FF4B26]',
-    chrome: 'border-[#292929]/12 bg-[#EAE6DC]',
-    chromeText: 'text-[#292929]',
-    dot: 'bg-[#292929]/25 group-hover:bg-[#FF4B26]',
-    aspect: 'aspect-[4/3] lg:aspect-[5/4]',
+  'in-design-fabrics': {
+    titleClass:
+      'font-display text-[clamp(2.1rem,4.4vw,4.4rem)] leading-[0.86] font-black uppercase tracking-[-0.04em]',
+    imageCols: 'lg:col-span-8 lg:col-start-5 lg:order-2',
+    bodyCols: 'lg:col-span-4 lg:col-start-1 lg:order-1 lg:pt-8',
+    titleColor: true,
   },
-  architectural: {
-    frame: 'border-[#292929] bg-[#141413] group-hover:border-[#FF4B26]/80',
-    chrome: 'border-[#292929] bg-[#111110]',
-    chromeText: 'text-[#B8B8B2]',
-    dot: 'bg-[#FF4B26]/70 group-hover:bg-[#FF4B26]',
-    aspect: 'aspect-[16/10] lg:aspect-[16/10]',
+  'home-studios': {
+    titleClass:
+      'font-display text-[clamp(2.3rem,5vw,5rem)] leading-[0.86] font-black uppercase tracking-[-0.055em]',
+    imageCols: 'lg:col-span-7 lg:col-start-1 lg:order-1',
+    bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-14',
   },
-  editorial: {
-    frame: 'border-[#292929] bg-[#151515]',
-    chrome: 'border-[#292929] bg-[#121212]',
-    chromeText: 'text-[#B8B8B2]/70',
-    dot: 'bg-[#292929]',
-    aspect: 'aspect-[16/10]',
+  'chandnis-academy': {
+    titleClass:
+      'font-serif text-[clamp(2.25rem,4.7vw,4.7rem)] leading-[0.9] font-normal tracking-[-0.02em]',
+    imageCols: 'lg:col-span-7 lg:col-start-6 lg:order-2',
+    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-10',
+  },
+  'nayak-associates': {
+    titleClass:
+      'font-display text-[clamp(1.85rem,3.6vw,3.6rem)] leading-[0.95] font-medium uppercase tracking-[0.005em]',
+    imageCols: 'lg:col-span-6 lg:col-start-1 lg:order-1',
+    bodyCols: 'lg:col-span-5 lg:col-start-8 lg:order-2 lg:pt-6',
   },
 };
 
-export const Work: React.FC = () => {
+const CASE_STUDY_WHATSAPP = `${CONTACT.whatsappBase}?text=${encodeURIComponent(
+  "Hi Mithesh, I'd like to know more about the Nayak Associates case study."
+)}`;
+
+const MetaRow: React.FC<{ project: ProjectItem }> = ({ project }) => (
+  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono-meta text-[10px] tracking-[0.16em] uppercase">
+    <span className="font-medium" style={{ color: project.accent }}>
+      {project.index}
+    </span>
+    <span aria-hidden="true" className="text-paper/25">
+      /
+    </span>
+    <span className="text-paper/55">{project.industry}</span>
+    <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-paper/15 px-2.5 py-1 text-[9px] tracking-[0.14em] text-paper/65">
+      {project.archived ? (
+        <Lock aria-hidden="true" className="h-2.5 w-2.5" />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="h-1 w-1 rounded-full"
+          style={{ backgroundColor: project.accent }}
+        />
+      )}
+      {project.statusLabel}
+    </span>
+  </div>
+);
+
+const ProjectAction: React.FC<{ project: ProjectItem }> = ({ project }) => {
+  if (!project.liveUrl) {
+    return (
+      <div className="mt-6 space-y-3">
+        <p className="inline-flex items-center gap-2 rounded-full border border-paper/15 px-4 py-2 font-mono-meta text-[10px] tracking-[0.14em] text-paper/65 uppercase">
+          <Lock aria-hidden="true" className="h-3 w-3" />
+          Private build · No public URL
+        </p>
+        <div>
+          <a
+            href={CASE_STUDY_WHATSAPP}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="pointer"
+            className="link-line inline-flex items-center gap-1.5 font-mono-meta text-[10px] tracking-[0.16em] text-paper uppercase transition-colors duration-300 hover:text-accent"
+          >
+            <span>Request case study walkthrough</span>
+            <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <a
+        href={project.liveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-cursor="pointer"
+        aria-label={`Visit ${project.title}${project.archived ? ' (archived build — opens the domain)' : ''}`}
+        className="group/link inline-flex items-center gap-2 border-b border-paper/25 pb-1.5 font-mono-meta text-[10px] tracking-[0.16em] text-paper uppercase transition-colors duration-300 hover:border-[var(--project-accent)] hover:text-[var(--project-accent)]"
+      >
+        <span>{project.archived ? 'View archived domain' : 'Visit live website'}</span>
+        <ArrowUpRight
+          aria-hidden="true"
+          className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+        />
+      </a>
+      <span className="font-mono-meta text-[10px] tracking-[0.08em] text-paper/35 lowercase">
+        {project.displayDomain}
+      </span>
+    </div>
+  );
+};
+
+const ProjectEntry: React.FC<{ project: ProjectItem }> = ({ project }) => {
   const prefersReducedMotion = useReducedMotion();
-  const [activeFilter, setActiveFilter] = useState<FilterValue>('all');
+  const presentation = PRESENTATION[project.id];
 
-  const filteredProjects = useMemo(() => {
-    if (activeFilter === 'all') return PROJECTS;
-    return PROJECTS.filter((p) => p.category === activeFilter);
-  }, [activeFilter]);
+  return (
+    <motion.article
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 44 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.95, ease: EASE_OUT }}
+      style={{ '--project-accent': project.accent } as React.CSSProperties}
+      className="group relative border-t border-paper/12 pt-6 sm:pt-8"
+    >
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-x-8">
+        {/* Visual */}
+        <div className={presentation.imageCols}>
+          {project.liveUrl ? (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="pointer"
+              data-cursor-text={project.archived ? 'ARCHIVED' : 'VIEW'}
+              aria-label={`Open ${project.title}${project.archived ? ' archived domain' : ' live website'} in a new tab`}
+              className="block outline-offset-4"
+            >
+              <RevealImage
+                src={project.image}
+                alt={project.imageAlt}
+                aspectClassName={project.aspect}
+                priority={project.index === '01'}
+              />
+            </a>
+          ) : (
+            <RevealImage
+              src={project.image}
+              alt={project.imageAlt}
+              aspectClassName={project.aspect}
+              priority={project.index === '01'}
+            />
+          )}
+        </div>
 
-  const getGridSpan = (layout: ProjectItem['layout']) => {
-    if (activeFilter !== 'all') return 'lg:col-span-6';
-    switch (layout) {
-      case 'featured-full':
-        return 'lg:col-span-12';
-      case 'wide-left':
-      case 'wide-right':
-        return 'lg:col-span-7';
-      case 'compact-left':
-      case 'compact-right':
-        return 'lg:col-span-5';
-      case 'case-study':
-        return 'lg:col-span-12';
-    }
-  };
+        {/* Story */}
+        <div className={`flex flex-col ${presentation.bodyCols}`}>
+          <MetaRow project={project} />
 
+          <h3
+            className={`mt-4 text-paper ${presentation.titleClass}`}
+            style={presentation.titleColor ? { color: project.accent } : undefined}
+          >
+            {presentation.titleColor ? (
+              project.title
+            ) : (
+              <>
+                {project.title}
+                <span
+                  aria-hidden="true"
+                  className="ml-1 inline-block h-[0.16em] w-[0.16em] rounded-full align-baseline"
+                  style={{ backgroundColor: project.accent }}
+                />
+              </>
+            )}
+          </h3>
+
+          <p className="mt-4 max-w-md text-sm leading-[1.75] text-paper/65 sm:text-[15px]">
+            {project.description}
+          </p>
+
+          <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+            {project.tags.map((tag) => (
+              <li
+                key={tag}
+                className="inline-flex items-center gap-2 font-mono-meta text-[9.5px] tracking-[0.12em] text-paper/50 uppercase"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-1 w-1 rounded-full"
+                  style={{ backgroundColor: project.accent }}
+                />
+                {tag}
+              </li>
+            ))}
+          </ul>
+
+          <ProjectAction project={project} />
+        </div>
+      </div>
+    </motion.article>
+  );
+};
+
+export const Work: React.FC = () => {
   return (
     <section
       id="work"
+      data-nav-theme="dark"
       aria-labelledby="work-heading"
-      className="relative bg-[#101010] text-[#F5F3EE] py-24 sm:py-32 lg:py-40"
+      className="relative overflow-hidden bg-ink py-24 text-paper sm:py-32 lg:py-36"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* Section Header */}
-        <div className="mb-12 sm:mb-16 flex items-center justify-between border-b border-[#292929] pb-4">
-          <span className="font-mono-meta text-xs tracking-[0.16em] text-[#B8B8B2] uppercase">
-            02 — SELECTED WORK
-          </span>
-          <span className="font-mono-meta text-xs tracking-[0.14em] text-[#FF4B26] uppercase">
-            05 LIVE PLATFORMS · 01 CASE STUDY
-          </span>
-        </div>
+      {/* Faint editorial column guides */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden lg:block"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(243,239,231,0.035) 1px, transparent 1px)',
+          backgroundSize: '25% 100%',
+        }}
+      />
 
-        {/* Title + Supporting Text + Minimal Filter Bar */}
-        <div className="mb-14 sm:mb-20 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <h2
-              id="work-heading"
-              className="font-display font-bold uppercase tracking-[-0.035em] leading-[0.9] text-[clamp(2.5rem,6.5vw,6.4rem)]"
-            >
-              <SplitReveal
-                lines={['A FEW THINGS', "I'VE BUILT."]}
-                accentWord="BUILT."
-                accentClassName="text-[#FF4B26]"
-              />
-            </h2>
-          </div>
+      <div className="relative mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+        <SectionLabel
+          index="02"
+          title="Selected Work"
+          meta="Seven client platforms · 2024 — 2026"
+          tone="dark"
+        />
 
-          <div className="lg:col-span-5 space-y-6">
-            <p className="text-base sm:text-lg leading-relaxed text-[#B8B8B2]">
-              A selection of digital experiences, brand platforms and websites developed for
-              businesses across different industries.
+        {/* Section opener */}
+        <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
+          <h2
+            id="work-heading"
+            className="font-display text-[clamp(2.8rem,7.8vw,7.8rem)] leading-[0.82] font-black tracking-[-0.055em] uppercase lg:col-span-8"
+          >
+            <SplitReveal
+              lines={['SELECTED', 'work.']}
+              accentWord="work."
+              lineClassNames={['', 'md:pl-[9vw]']}
+              stagger={0.07}
+            />
+          </h2>
+
+          <div className="lg:col-span-4 lg:pb-1">
+            <p className="max-w-sm text-sm leading-[1.75] text-paper/65 sm:text-[15px]">
+              Seven platforms built for distinct industries — each shaped around the business behind
+              it, never a template. Every preview is a real capture of the shipped website.
             </p>
-
-            {/* Minimal Category Filter */}
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by category">
-              {FILTERS.map((filter) => {
-                const isActive = activeFilter === filter.value;
-                return (
-                  <button
-                    key={filter.value}
-                    type="button"
-                    onClick={() => setActiveFilter(filter.value)}
-                    data-cursor="pointer"
-                    className={`rounded-full px-3.5 py-1.5 font-mono-meta text-[11px] tracking-[0.1em] uppercase transition-colors duration-200 ${
-                      isActive
-                        ? 'bg-[#FF4B26] text-[#FFFFFF]'
-                        : 'border border-[#292929] text-[#B8B8B2] hover:border-[#F5F3EE] hover:text-[#F5F3EE]'
-                    }`}
-                  >
-                    {filter.label}
-                  </button>
-                );
-              })}
-            </div>
+            <p className="mt-4 inline-flex items-center gap-2 font-mono-meta text-[10px] tracking-[0.16em] text-paper/45 uppercase">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
+              (07) Featured projects
+            </p>
           </div>
         </div>
 
-        {/* Editorial Asymmetric Portfolio Grid */}
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-20">
-          {filteredProjects.map((project, idx) => {
-            const surface = SURFACE_STYLES[project.themeSurface];
-            const isCaseStudy = !project.liveUrl;
-            const colSpanClass = getGridSpan(project.layout);
-            const aspectClass = activeFilter !== 'all' ? 'aspect-[16/10]' : surface.aspect;
+        {/* Project index */}
+        <div className="mt-16 space-y-20 sm:mt-20 sm:space-y-24 lg:space-y-28">
+          {PROJECTS.map((project) => (
+            <ProjectEntry key={project.id} project={project} />
+          ))}
+        </div>
 
-            const cardBody = (
-              <>
-                {isCaseStudy ? (
-                  /* Clearly Labelled Case Study Presentation (No Invented URL) */
-                  <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#292929] bg-[#141414] p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-                    <div className="lg:col-span-6 overflow-hidden rounded-xl border border-[#292929] bg-[#101010]">
-                      <div className="flex items-center justify-between border-b border-[#292929] px-4 py-2.5">
-                        <span className="font-mono-meta text-[10px] tracking-[0.12em] text-[#B8B8B2] uppercase">
-                          CASE STUDY ARCHIVE
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 font-mono-meta text-[10px] tracking-[0.12em] text-[#FF4B26] uppercase">
-                          <Lock className="h-3 w-3" aria-hidden="true" />
-                          <span>URL PENDING</span>
-                        </span>
-                      </div>
-                      <div className="aspect-[16/10] w-full overflow-hidden bg-[#181818]">
-                        <img
-                          src={project.image}
-                          alt={`${project.title} — ${project.industry} case study preview`}
-                          loading="lazy"
-                          className="h-full w-full object-cover object-left-top opacity-90"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="lg:col-span-6 space-y-5">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[#FF4B26] uppercase">
-                          {project.index}
-                        </span>
-                        <span className="h-px w-5 bg-[#292929]" aria-hidden="true" />
-                        <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[#B8B8B2] uppercase">
-                          {project.industry}
-                        </span>
-                        <span className="rounded-full border border-[#FF4B26]/40 bg-[#FF4B26]/10 px-3 py-0.5 font-mono-meta text-[10px] tracking-[0.12em] text-[#FF4B26] uppercase">
-                          CASE STUDY · LIVE LINK PENDING
-                        </span>
-                      </div>
-
-                      <h3 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#F5F3EE]">
-                        {project.title}
-                      </h3>
-
-                      <p className="text-base leading-relaxed text-[#B8B8B2] max-w-xl">
-                        {project.description}
-                      </p>
-
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {project.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-full border border-[#292929] px-3 py-1 font-mono-meta text-[10px] tracking-[0.1em] text-[#B8B8B2] uppercase"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  /* Live Deployed Website Showcase with Distinct Identity per Project */
-                  <>
-                    <div
-                      className={`overflow-hidden rounded-2xl border transition-all duration-500 ${surface.frame}`}
-                    >
-                      {/* Desktop Browser Chrome */}
-                      <div
-                        className={`flex items-center justify-between border-b px-4 py-2.5 ${surface.chrome}`}
-                      >
-                        <div className="flex items-center gap-1.5" aria-hidden="true">
-                          <span className={`h-2.5 w-2.5 rounded-full transition-colors ${surface.dot}`} />
-                          <span className="h-2.5 w-2.5 rounded-full bg-current opacity-15" />
-                          <span className="h-2.5 w-2.5 rounded-full bg-current opacity-15" />
-                        </div>
-
-                        <span
-                          className={`font-mono-meta text-[10px] tracking-[0.08em] truncate max-w-[190px] sm:max-w-none ${surface.chromeText}`}
-                        >
-                          {project.displayDomain}
-                        </span>
-
-                        <span
-                          className={`font-mono-meta text-[10px] tracking-[0.12em] uppercase ${surface.chromeText} opacity-75`}
-                        >
-                          {project.index} · {project.statusLabel}
-                        </span>
-                      </div>
-
-                      {/* Real Deployed Screenshot */}
-                      <div className={`relative w-full overflow-hidden ${aspectClass}`}>
-                        <img
-                          src={project.image}
-                          alt={`${project.title} — ${project.industry} live website screenshot`}
-                          loading="lazy"
-                          className="h-full w-full object-cover object-left-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-[#101010]/0 transition-colors duration-300 group-hover:bg-[#101010]/15"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Editorial Title & Minimal Description */}
-                    <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="space-y-2 max-w-2xl">
-                        <div className="flex flex-wrap items-center gap-3">
-                          <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[#FF4B26] uppercase">
-                            {project.index}
-                          </span>
-                          <span className="h-px w-5 bg-[#292929]" aria-hidden="true" />
-                          <span className="font-mono-meta text-[11px] tracking-[0.14em] text-[#B8B8B2] uppercase">
-                            {project.industry}
-                          </span>
-                        </div>
-
-                        <h3
-                          className={`font-display font-bold tracking-[-0.025em] text-[#F5F3EE] transition-transform duration-300 group-hover:translate-x-1.5 group-hover:text-[#FFFFFF] ${
-                            project.layout === 'featured-full'
-                              ? 'text-3xl sm:text-4xl lg:text-5xl'
-                              : 'text-2xl sm:text-3xl'
-                          }`}
-                        >
-                          {project.title}
-                        </h3>
-
-                        <p className="text-sm sm:text-base leading-relaxed text-[#B8B8B2]">
-                          {project.description}
-                        </p>
-
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          {project.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-full border border-[#292929] px-3 py-1 font-mono-meta text-[10px] tracking-[0.1em] text-[#B8B8B2] uppercase"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-2.5 pt-1">
-                        <span className="font-mono-meta text-xs tracking-[0.12em] text-[#B8B8B2] uppercase transition-colors group-hover:text-[#FF4B26]">
-                          VISIT SITE
-                        </span>
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#292929] text-[#F5F3EE] transition-all duration-300 group-hover:border-[#FF4B26] group-hover:bg-[#FF4B26] group-hover:text-[#FFFFFF] group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-                          <ArrowUpRight
-                            className="h-4 w-4 transition-transform duration-300 group-hover:rotate-12"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </>
-            );
-
-            return (
-              <motion.article
-                key={project.id}
-                layout={!prefersReducedMotion}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{
-                  duration: 0.65,
-                  delay: Math.min(idx * 0.06, 0.25),
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className={`${colSpanClass} group`}
-              >
-                {project.liveUrl ? (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="pointer"
-                    data-cursor-text="VIEW ↗"
-                    className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4B26]"
-                  >
-                    {cardBody}
-                  </a>
-                ) : (
-                  <div>{cardBody}</div>
-                )}
-              </motion.article>
-            );
-          })}
+        {/* Closing index note */}
+        <div className="mt-20 flex flex-col gap-4 border-t border-paper/12 pt-6 font-mono-meta text-[10px] tracking-[0.16em] text-paper/45 uppercase sm:flex-row sm:items-center sm:justify-between">
+          <span>End of selected index — 07 / 07</span>
+          <a
+            href={CONTACT.whatsappGeneral}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="pointer"
+            className="inline-flex items-center gap-2 text-paper transition-colors duration-300 hover:text-accent"
+          >
+            <span>Have a project like these?</span>
+            <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     </section>

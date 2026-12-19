@@ -1,96 +1,239 @@
 @import "tailwindcss";
 
+@theme {
+  --color-paper: #f3efe7;
+  --color-paper-soft: #faf8f3;
+  --color-paper-deep: #e6e0d4;
+  --color-ink: #11100e;
+  --color-ink-soft: #1a1917;
+  --color-accent: #ff4b26;
+  --color-stone: #6f6b62;
+  --color-fog: #a6a299;
+
+  --font-display: "Satoshi", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @layer base {
   :root {
-    --color-black: #101010;
-    --color-warm-white: #F5F3EE;
-    --color-pure-white: #FFFFFF;
-    --color-orange: #FF4B26;
-    --color-soft-grey: #B8B8B2;
-    --color-dark-grey: #292929;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+    --nav-height: 72px;
+  }
 
-    --font-display: 'Space Grotesk', 'Satoshi', system-ui, sans-serif;
-    --font-sans: 'Satoshi', 'Inter', system-ui, -apple-system, sans-serif;
-    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  * {
+    -webkit-tap-highlight-color: transparent;
   }
 
   html {
-    background-color: var(--color-black);
-    color: var(--color-warm-white);
-    font-family: var(--font-body);
-    scroll-behavior: smooth;
-    overflow-x: clip;
-  }
-
-  body {
-    background-color: var(--color-black);
-    color: var(--color-warm-white);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    overflow-x: clip;
+    font-synthesis-weight: none;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Typography helpers                                                 */
+/* ------------------------------------------------------------------ */
+
+/* Expressive serif italic accent used for one key word per headline */
+.serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.025em;
+  font-size: 1.1em;
+  line-height: 0.8;
 }
 
 .font-display {
   font-family: var(--font-display);
 }
 
-.font-satoshi {
-  font-family: var(--font-sans);
-}
-
-.font-body {
-  font-family: var(--font-body);
-}
-
 .font-mono-meta {
   font-family: var(--font-mono);
 }
 
-/* Custom subtle editorial scrollbars */
+/* ------------------------------------------------------------------ */
+/*  Scrollbars                                                         */
+/* ------------------------------------------------------------------ */
+
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #101010;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #292929;
+  background: rgba(17, 16, 14, 0.22);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #FF4B26;
+  background: var(--color-accent);
 }
 
-/* Marquee animation */
+/* ------------------------------------------------------------------ */
+/*  Marquee                                                            */
+/* ------------------------------------------------------------------ */
+
 @keyframes marquee-scroll {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 34s linear infinite;
+  animation: marquee-scroll 38s linear infinite;
+  will-change: transform;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-/* Desktop custom cursor hiding native pointer only when active */
+/* ------------------------------------------------------------------ */
+/*  Slow rotations                                                     */
+/* ------------------------------------------------------------------ */
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 26s linear infinite;
+}
+
+.animate-spin-slower {
+  animation: spin-slow 75s linear infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/*  AMEXO orb — refined conic avatar                                   */
+/* ------------------------------------------------------------------ */
+
+.amexo-orb {
+  display: block;
+  overflow: hidden;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 38%),
+    conic-gradient(from 140deg, #ff4b26, #ff8a5c, #f3efe7, #11100e, #ff4b26);
+}
+
+.amexo-orb::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 38% 34%, #fff 0%, #ffe1d6 45%, #ff4b26 100%);
+  box-shadow: 0 0 14px rgba(255, 75, 38, 0.55);
+}
+
+.amexo-orb-spin {
+  animation: spin-slow 9s linear infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Typing indicator                                                   */
+/* ------------------------------------------------------------------ */
+
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: typing-dot 1.1s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Fine editorial underline for text links                            */
+/* ------------------------------------------------------------------ */
+
+.link-line {
+  position: relative;
+  display: inline-block;
+}
+
+.link-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.55s var(--ease-out-expo);
+}
+
+.link-line:hover::after,
+.link-line:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Custom cursor                                                      */
+/* ------------------------------------------------------------------ */
+
 @media (hover: hover) and (pointer: fine) {
   body.custom-cursor-active,
   body.custom-cursor-active a,
-  body.custom-cursor-active button {
+  body.custom-cursor-active button,
+  body.custom-cursor-active [role="button"] {
     cursor: none !important;
   }
   body.custom-cursor-active input,
@@ -99,11 +242,32 @@
   }
 }
 
+/* Hide native scrollbar on chat log for a calmer product surface */
+.chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 16, 14, 0.2) transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Reduced motion                                                     */
+/* ------------------------------------------------------------------ */
+
 @media (prefers-reduced-motion: reduce) {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: auto !important;
   }
-  .animate-marquee {
-    animation: none;
+
+  .animate-marquee,
+  .animate-spin-slow,
+  .animate-spin-slower,
+  .amexo-orb-spin,
+  .typing-dot {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
   }
 }

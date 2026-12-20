@@ -85,7 +85,7 @@ export const Connect: React.FC = () => {
 
       <div className="relative mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
         <SectionLabel
-          index="07"
+          index="06"
           title="Contact"
           meta="Bengaluru, India · IST (UTC+5:30)"
           tone="dark"

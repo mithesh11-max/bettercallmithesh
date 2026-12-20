@@ -151,10 +151,10 @@
 }
 
 /* ------------------------------------------------------------------ */
-/*  AMEXO orb — refined conic avatar                                   */
+/*  AI orb — refined conic avatar                                      */
 /* ------------------------------------------------------------------ */
 
-.amexo-orb {
+.ai-orb {
   display: block;
   overflow: hidden;
   border-radius: 9999px;
@@ -163,17 +163,13 @@
     conic-gradient(from 140deg, #ff4b26, #ff8a5c, #f3efe7, #11100e, #ff4b26);
 }
 
-.amexo-orb::after {
+.ai-orb::after {
   content: "";
   position: absolute;
   inset: 22%;
   border-radius: 9999px;
   background: radial-gradient(circle at 38% 34%, #fff 0%, #ffe1d6 45%, #ff4b26 100%);
   box-shadow: 0 0 14px rgba(255, 75, 38, 0.55);
-}
-
-.amexo-orb-spin {
-  animation: spin-slow 9s linear infinite;
 }
 
 /* ------------------------------------------------------------------ */
@@ -260,7 +256,6 @@
   .animate-marquee,
   .animate-spin-slow,
   .animate-spin-slower,
-  .amexo-orb-spin,
   .typing-dot {
     animation: none !important;
   }

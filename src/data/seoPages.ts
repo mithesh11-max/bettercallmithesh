@@ -489,7 +489,7 @@ export const SEO_PAGES: SeoPageData[] = [
       {
         question: 'Which package includes advanced motion or AI?',
         answer:
-          'The Enterprise Custom Digital Experience (starting at ₹39,000+) includes bespoke motion choreography, Canvas/3D visuals where appropriate, and AMEXO AI integration.',
+          'The Enterprise Custom Digital Experience (starting at ₹39,000+) includes bespoke motion choreography, Canvas/3D visuals where appropriate, and custom AI chatbot integration.',
       },
     ],
     relatedSlugs: ['website-design', 'ui-ux-design', 'website-development'],

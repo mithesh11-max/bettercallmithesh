@@ -8,8 +8,6 @@ import { Work } from './components/Work';
 import { Capabilities } from './components/Capabilities';
 import { Process } from './components/Process';
 import { Pricing } from './components/Pricing';
-import { AmexoSection } from './components/AmexoSection';
-import { AmexoLauncher } from './components/AmexoLauncher';
 import { Connect } from './components/Connect';
 import { PopularSearches } from './components/PopularSearches';
 import { ServiceLandingPage } from './components/ServiceLandingPage';
@@ -129,7 +127,6 @@ export const App: React.FC = () => {
               <Capabilities />
               <Process />
               <Pricing />
-              <AmexoSection />
               <Connect />
               <PopularSearches onNavigate={navigate} />
             </>
@@ -137,7 +134,6 @@ export const App: React.FC = () => {
         </main>
 
         <Footer onNavigate={navigate} />
-        <AmexoLauncher ready={introDone} />
       </div>
     </MotionConfig>
   );

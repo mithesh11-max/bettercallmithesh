@@ -245,7 +245,7 @@ const SpecimenAI: React.FC = () => (
       >
         <span className="absolute top-1/2 -right-1 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-ink" />
       </div>
-      <div className="amexo-orb animate-spin-slow h-24 w-24 shadow-[0_22px_45px_-14px_rgba(255,75,38,0.6)]" />
+      <div className="ai-orb animate-spin-slow h-24 w-24 shadow-[0_22px_45px_-14px_rgba(255,75,38,0.6)]" />
 
       <span className="absolute top-4 right-0 rounded-full border border-ink/12 bg-paper px-3 py-1.5 font-mono-meta text-[8px] tracking-[0.12em] text-ink uppercase shadow-xs">
         Ask me anything
@@ -253,7 +253,7 @@ const SpecimenAI: React.FC = () => (
     </div>
 
     <div className="flex items-end gap-2.5">
-      <span aria-hidden="true" className="amexo-orb h-8 w-8 shrink-0" />
+      <span aria-hidden="true" className="ai-orb h-8 w-8 shrink-0" />
       <div className="rounded-2xl rounded-bl-sm border border-ink/10 bg-paper-soft px-4 py-3 shadow-xs">
         <p className="text-xs leading-relaxed text-ink">
           &ldquo;Grounded in Mithesh&rsquo;s verified portfolio data — projects, pricing, process,

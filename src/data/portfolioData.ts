@@ -29,8 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'capabilities', label: 'CAPABILITIES', number: '03' },
   { id: 'process', label: 'PROCESS', number: '04' },
   { id: 'pricing', label: 'PRICING', number: '05' },
-  { id: 'amexo', label: 'AMEXO', number: '06' },
-  { id: 'contact', label: 'CONTACT', number: '07' },
+  { id: 'contact', label: 'CONTACT', number: '06' },
 ];
 
 export interface ProjectItem {
@@ -329,7 +328,7 @@ export const PRICING_PACKAGES: PricingPackage[] = [
       'Advanced custom website.',
       'Sophisticated motion and interactions.',
       '3D/Canvas experiences where appropriate.',
-      'AMEXO AI integration.',
+      'AI chatbot integration.',
       'Custom design system.',
       'Priority support.',
     ],

@@ -22,7 +22,7 @@ export const AmexoSection: React.FC = () => {
       id="amexo"
       data-nav-theme="dark"
       aria-labelledby="amexo-heading"
-      className="relative overflow-hidden bg-ink py-24 text-paper sm:py-32 lg:py-36"
+      className="relative overflow-hidden bg-ink py-20 text-paper sm:py-32 lg:py-36"
     >
       {/* Ambient glow + editorial column guides */}
       <div
@@ -52,7 +52,7 @@ export const AmexoSection: React.FC = () => {
           <div className="lg:col-span-5">
             <h2
               id="amexo-heading"
-              className="font-display text-[clamp(2.7rem,5.4vw,5.4rem)] leading-[0.86] font-black tracking-[-0.05em] uppercase"
+              className="font-display text-[clamp(2.05rem,5.8vw,5.4rem)] leading-[0.9] font-black tracking-[-0.05em] uppercase sm:leading-[0.86]"
             >
               <SplitReveal
                 lines={['MEET AMEXO.', 'YOUR DIGITAL', 'assistant.']}
@@ -65,7 +65,7 @@ export const AmexoSection: React.FC = () => {
             <motion.p
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
+              viewport={{ once: true, amount: 0.12 }}
               transition={{ duration: 0.75, ease: EASE_OUT, delay: 0.15 }}
               className="mt-7 max-w-md text-[15px] leading-[1.8] text-paper/65 sm:text-base"
             >
@@ -79,7 +79,7 @@ export const AmexoSection: React.FC = () => {
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
+              viewport={{ once: true, amount: 0.12 }}
               transition={{ duration: 0.75, ease: EASE_OUT, delay: 0.2 }}
               className="mt-8 grid max-w-lg grid-cols-1 gap-4 border-t border-paper/10 pt-5 sm:grid-cols-3 sm:gap-3"
             >
@@ -131,7 +131,7 @@ export const AmexoSection: React.FC = () => {
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 32 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              viewport={{ once: true, amount: 0.08 }}
               transition={{ duration: 0.9, ease: EASE_OUT }}
             >
               <AmexoChat variant="panel" enableShortcut />

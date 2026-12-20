@@ -23,46 +23,52 @@ const PRESENTATION: Record<
 > = {
   'rs-precision-shafts': {
     titleClass:
-      'font-display text-[clamp(2.15rem,4.5vw,4.5rem)] leading-[0.88] font-black uppercase tracking-[-0.045em]',
+      'font-display text-[clamp(1.75rem,4.5vw,4.5rem)] leading-[0.92] font-black uppercase tracking-[-0.045em] sm:leading-[0.88]',
     imageCols: 'lg:col-span-8 lg:col-start-1 lg:order-1',
     bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-10',
   },
   'imitation-tattoo-studio': {
     titleClass:
-      'font-serif text-[clamp(2.4rem,5vw,5rem)] leading-[0.9] font-normal italic tracking-[-0.025em]',
+      'font-serif text-[clamp(1.9rem,5vw,5rem)] leading-[0.94] font-normal italic tracking-[-0.025em] sm:leading-[0.9]',
     imageCols: 'lg:col-span-7 lg:col-start-6 lg:order-2',
     bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-6',
   },
   'ismile-dental-care': {
     titleClass:
-      'font-display text-[clamp(2.05rem,4.2vw,4.2rem)] leading-[0.92] font-bold uppercase tracking-[-0.03em]',
+      'font-display text-[clamp(1.75rem,4.2vw,4.2rem)] leading-[0.94] font-bold uppercase tracking-[-0.03em] sm:leading-[0.92]',
     imageCols: 'lg:col-span-7 lg:col-start-1 lg:order-1',
     bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-12',
   },
   'in-design-fabrics': {
     titleClass:
-      'font-display text-[clamp(2.1rem,4.4vw,4.4rem)] leading-[0.86] font-black uppercase tracking-[-0.04em]',
+      'font-display text-[clamp(1.75rem,4.4vw,4.4rem)] leading-[0.9] font-black uppercase tracking-[-0.04em] sm:leading-[0.86]',
     imageCols: 'lg:col-span-8 lg:col-start-5 lg:order-2',
     bodyCols: 'lg:col-span-4 lg:col-start-1 lg:order-1 lg:pt-8',
     titleColor: true,
   },
   'home-studios': {
     titleClass:
-      'font-display text-[clamp(2.3rem,5vw,5rem)] leading-[0.86] font-black uppercase tracking-[-0.055em]',
+      'font-display text-[clamp(1.85rem,5vw,5rem)] leading-[0.9] font-black uppercase tracking-[-0.055em] sm:leading-[0.86]',
     imageCols: 'lg:col-span-7 lg:col-start-1 lg:order-1',
     bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-14',
   },
   'chandnis-academy': {
     titleClass:
-      'font-serif text-[clamp(2.25rem,4.7vw,4.7rem)] leading-[0.9] font-normal tracking-[-0.02em]',
+      'font-serif text-[clamp(1.85rem,4.7vw,4.7rem)] leading-[0.94] font-normal tracking-[-0.02em] sm:leading-[0.9]',
     imageCols: 'lg:col-span-7 lg:col-start-6 lg:order-2',
     bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-10',
   },
+  'liyas-vet-clinic': {
+    titleClass:
+      'font-display text-[clamp(1.75rem,4.1vw,4.1rem)] leading-[0.92] font-bold uppercase tracking-[-0.03em] sm:leading-[0.9]',
+    imageCols: 'lg:col-span-7 lg:col-start-1 lg:order-1',
+    bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-12',
+  },
   'nayak-associates': {
     titleClass:
-      'font-display text-[clamp(1.85rem,3.6vw,3.6rem)] leading-[0.95] font-medium uppercase tracking-[0.005em]',
-    imageCols: 'lg:col-span-6 lg:col-start-1 lg:order-1',
-    bodyCols: 'lg:col-span-5 lg:col-start-8 lg:order-2 lg:pt-6',
+      'font-display text-[clamp(1.65rem,3.6vw,3.6rem)] leading-[0.96] font-medium uppercase tracking-[0.005em] sm:leading-[0.95]',
+    imageCols: 'lg:col-span-6 lg:col-start-7 lg:order-2',
+    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pt-6',
   },
 };
 
@@ -147,10 +153,10 @@ const ProjectEntry: React.FC<{ project: ProjectItem }> = ({ project }) => {
 
   return (
     <motion.article
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 44 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.95, ease: EASE_OUT }}
+      viewport={{ once: true, amount: 0.06 }}
+      transition={{ duration: 0.9, ease: EASE_OUT }}
       style={{ '--project-accent': project.accent } as React.CSSProperties}
       className="group relative border-t border-paper/12 pt-6 sm:pt-8"
     >
@@ -239,7 +245,7 @@ export const Work: React.FC = () => {
       id="work"
       data-nav-theme="dark"
       aria-labelledby="work-heading"
-      className="relative overflow-hidden bg-ink py-24 text-paper sm:py-32 lg:py-36"
+      className="relative overflow-hidden bg-ink py-20 text-paper sm:py-32 lg:py-36"
     >
       {/* Faint editorial column guides */}
       <div
@@ -256,7 +262,7 @@ export const Work: React.FC = () => {
         <SectionLabel
           index="02"
           title="Selected Work"
-          meta="Seven client platforms · 2024 — 2026"
+          meta="Eight client platforms · 2024 — 2026"
           tone="dark"
         />
 
@@ -264,7 +270,7 @@ export const Work: React.FC = () => {
         <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
           <h2
             id="work-heading"
-            className="font-display text-[clamp(2.8rem,7.8vw,7.8rem)] leading-[0.82] font-black tracking-[-0.055em] uppercase lg:col-span-8"
+            className="font-display text-[clamp(2.2rem,7.8vw,7.8rem)] leading-[0.86] font-black tracking-[-0.055em] uppercase sm:leading-[0.82] lg:col-span-8"
           >
             <SplitReveal
               lines={['SELECTED', 'work.']}
@@ -276,18 +282,18 @@ export const Work: React.FC = () => {
 
           <div className="lg:col-span-4 lg:pb-1">
             <p className="max-w-sm text-sm leading-[1.75] text-paper/65 sm:text-[15px]">
-              Seven platforms built for distinct industries — each shaped around the business behind
+              Eight platforms built for distinct industries — each shaped around the business behind
               it, never a template. Every preview is a real capture of the shipped website.
             </p>
             <p className="mt-4 inline-flex items-center gap-2 font-mono-meta text-[10px] tracking-[0.16em] text-paper/45 uppercase">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
-              (07) Featured projects
+              (08) Featured projects
             </p>
           </div>
         </div>
 
         {/* Project index */}
-        <div className="mt-16 space-y-20 sm:mt-20 sm:space-y-24 lg:space-y-28">
+        <div className="mt-14 space-y-16 sm:mt-20 sm:space-y-24 lg:space-y-28">
           {PROJECTS.map((project) => (
             <ProjectEntry key={project.id} project={project} />
           ))}
@@ -295,7 +301,7 @@ export const Work: React.FC = () => {
 
         {/* Closing index note */}
         <div className="mt-20 flex flex-col gap-4 border-t border-paper/12 pt-6 font-mono-meta text-[10px] tracking-[0.16em] text-paper/45 uppercase sm:flex-row sm:items-center sm:justify-between">
-          <span>End of selected index — 07 / 07</span>
+          <span>End of selected index — 08 / 08</span>
           <a
             href={CONTACT.whatsappGeneral}
             target="_blank"

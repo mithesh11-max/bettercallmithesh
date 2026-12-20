@@ -367,7 +367,7 @@ export const Capabilities: React.FC = () => {
       id="capabilities"
       data-nav-theme="light"
       aria-labelledby="capabilities-heading"
-      className="relative overflow-hidden bg-paper py-24 text-ink sm:py-32 lg:py-36"
+      className="relative overflow-clip bg-paper py-20 text-ink sm:py-32 lg:py-36"
     >
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
         <SectionLabel
@@ -381,7 +381,7 @@ export const Capabilities: React.FC = () => {
         <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
           <h2
             id="capabilities-heading"
-            className="font-display text-[clamp(2.6rem,7vw,7.2rem)] leading-[0.84] font-black tracking-[-0.055em] uppercase lg:col-span-8"
+            className="font-display text-[clamp(1.75rem,6.8vw,7.2rem)] leading-[0.88] font-black tracking-[-0.055em] uppercase sm:leading-[0.84] lg:col-span-8"
           >
             <SplitReveal
               lines={['DESIGN & ENGINEERING,', 'DOWN TO THE pixel.']}
@@ -423,7 +423,7 @@ export const Capabilities: React.FC = () => {
                       data-cursor="pointer"
                       className="group relative block w-full py-5 text-left sm:py-6"
                     >
-                      <span className="flex items-center gap-4 sm:gap-6">
+                      <span className="flex items-center gap-3.5 sm:gap-6">
                         <span
                           className={`font-mono-meta text-[10px] tracking-[0.14em] transition-colors duration-300 ${
                             isActive || isPreviewed ? 'text-accent' : 'text-stone'
@@ -433,7 +433,7 @@ export const Capabilities: React.FC = () => {
                         </span>
 
                         <span
-                          className={`flex-1 font-display text-[clamp(1.5rem,3vw,2.7rem)] leading-[1.04] font-bold tracking-[-0.035em] uppercase transition-[color,transform] duration-500 ${EASE_CLASS} ${
+                          className={`flex-1 font-display text-[clamp(1.18rem,4.1vw,2.7rem)] leading-[1.08] font-bold tracking-[-0.03em] uppercase transition-[color,transform] duration-500 sm:leading-[1.04] sm:tracking-[-0.035em] ${EASE_CLASS} ${
                             isActive ? 'text-ink' : 'text-ink/60 group-hover:text-ink'
                           } ${isPreviewed && !isActive ? 'translate-x-1.5' : ''}`}
                         >

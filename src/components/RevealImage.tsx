@@ -29,7 +29,7 @@ export const RevealImage: React.FC<RevealImageProps> = ({
   imageClassName = '',
   delay = 0,
   priority = false,
-  amount = 0.12,
+  amount = 0.06,
 }) => {
   const prefersReducedMotion = useReducedMotion();
 

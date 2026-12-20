@@ -31,9 +31,9 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
     offset: ['start start', 'end start'],
   });
 
-  // Subtle depth only — no zooming, no pinning, no scroll hijack.
-  const textY = useTransform(scrollYProgress, [0, 1], [0, 90]);
-  const visualY = useTransform(scrollYProgress, [0, 1], [0, 70]);
+  // Subtle depth only — calmer on short mobile screens so text never crowds CTAs.
+  const textY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const visualY = useTransform(scrollYProgress, [0, 1], [0, 40]);
 
   const scrollToWork = (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
@@ -66,7 +66,7 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent to-paper"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-5 pt-24 pb-8 sm:px-8 sm:pt-28 sm:pb-10 lg:px-12 lg:pt-32">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-5 pt-20 pb-6 sm:px-8 sm:pt-28 sm:pb-10 lg:px-12 lg:pt-32">
         {/* Editorial meta rail */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
@@ -94,19 +94,19 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
         {/* Oversized headline — the main event */}
         <motion.div
           style={prefersReducedMotion ? undefined : { y: textY }}
-          className="flex flex-1 flex-col justify-center py-10 sm:py-12 lg:py-10"
+          className="flex flex-1 flex-col justify-center py-6 sm:py-12 lg:py-10"
         >
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
             animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             transition={{ duration: 0.65, ease: EASE_OUT, delay: 0.25 }}
-            className="mb-6 flex items-center gap-3 font-mono-meta text-[10px] tracking-[0.18em] text-stone uppercase sm:mb-8"
+            className="mb-4 flex items-center gap-3 font-mono-meta text-[10px] tracking-[0.18em] text-stone uppercase sm:mb-8"
           >
             <span aria-hidden="true" className="h-px w-8 bg-accent" />
             <span>Portfolio — Selected Works</span>
           </motion.p>
 
-          <h1 className="font-display text-[clamp(2.25rem,8.4vw,8.75rem)] leading-[0.84] font-black tracking-[-0.055em] uppercase">
+          <h1 className="font-display text-[clamp(1.85rem,8vw,8.75rem)] leading-[0.88] font-black tracking-[-0.055em] uppercase sm:leading-[0.84]">
             <SplitReveal
               immediate
               active={introDone}
@@ -144,7 +144,8 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
               href={CONTACT.whatsappGeneral}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-4 text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition-colors duration-300 hover:bg-ink sm:text-xs"
+              wrapperClassName="w-full sm:w-auto"
+              className="group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-accent px-7 py-4 text-[11px] font-semibold tracking-[0.12em] text-white uppercase transition-colors duration-300 hover:bg-ink sm:w-auto sm:text-xs"
             >
               <span>Let&apos;s Build Something</span>
               <ArrowUpRight
@@ -156,7 +157,8 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
             <MagneticButton
               href="#work"
               onClick={scrollToWork}
-              className="group inline-flex items-center gap-2.5 rounded-full border border-ink/20 px-7 py-4 text-[11px] font-semibold tracking-[0.12em] text-ink uppercase transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-paper sm:text-xs"
+              wrapperClassName="w-full sm:w-auto"
+              className="group inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-ink/20 px-7 py-4 text-[11px] font-semibold tracking-[0.12em] text-ink uppercase transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-paper sm:w-auto sm:text-xs"
             >
               <span>Explore My Work</span>
               <ArrowDown

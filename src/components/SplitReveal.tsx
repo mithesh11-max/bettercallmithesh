@@ -41,7 +41,7 @@ export const SplitReveal: React.FC<SplitRevealProps> = ({
   stagger = 0.05,
   immediate = false,
   active = true,
-  amount = 0.35,
+  amount = 0.12,
   id,
 }) => {
   const prefersReducedMotion = useReducedMotion();

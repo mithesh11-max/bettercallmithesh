@@ -134,7 +134,7 @@ export const Footer: React.FC = () => {
           <p className="sr-only">Mithesh Priyan M</p>
           <div
             aria-hidden="true"
-            className="font-display text-[clamp(3.3rem,14vw,14rem)] leading-[0.8] font-black tracking-[-0.06em] uppercase select-none"
+            className="font-display text-[clamp(2.35rem,13.5vw,14rem)] leading-[0.84] font-black tracking-[-0.06em] uppercase select-none sm:leading-[0.8]"
           >
             <SplitReveal
               lines={['MITHESH', 'PRIYAN M']}

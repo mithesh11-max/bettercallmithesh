@@ -33,7 +33,7 @@ export const AMEXO_KNOWLEDGE_BASE: KnowledgeEntry[] = [
     id: 'work-portfolio',
     keywords: ['work', 'projects', 'portfolio', 'built', 'clients', 'examples', 'case', 'sites', 'websites'],
     phrases: ['show me his work', 'what has he built', 'client projects', 'see portfolio'],
-    answer: `Mithesh has designed and developed ${PROJECTS.length} featured client platforms across distinct industries:\n\n• RS Precision Shafts — Industrial manufacturing corporate architecture & product catalogue (rsprecisionshafts.in)\n• Imitation Tattoo Studio — Dark-themed expressive studio & booking experience (imitation1.netlify.app)\n• iSmile Dental Care — Patient-focused healthcare & appointment experience (mysmilecare1.netlify.app)\n• IN DESIGN Fabrics — Luxury couture & bridal textile catalogue (archived build; indesignfabrics.com)\n• Home Studios — Architecture & construction platform featuring 1:1 scale 3D walkthroughs (homestudios.vercel.app)\n• Chandni's Academy — Communication, confidence & corporate training platform in Bengaluru (chandinisacademy.vercel.app)\n• Nayak Associates — Legal & real estate advisory case study (private build, no public URL)\n\nYou can explore every available site in the Selected Work section above.`,
+    answer: `Mithesh has designed and developed ${PROJECTS.length} featured client platforms across distinct industries:\n\n• RS Precision Shafts — Industrial manufacturing corporate architecture & product catalogue (rsprecisionshafts.in)\n• Imitation Tattoo Studio — Dark-themed expressive studio & booking experience (imitation1.netlify.app)\n• iSmile Dental Care — Patient-focused healthcare & appointment experience (mysmilecare1.netlify.app)\n• IN DESIGN Fabrics — Luxury couture & bridal textile catalogue (archived build; indesignfabrics.com)\n• Home Studios — Architecture & construction platform featuring 1:1 scale 3D walkthroughs (homestudios.vercel.app)\n• Chandni's Academy — Communication, confidence & corporate training platform in Bengaluru (chandinisacademy.vercel.app)\n• Liya's Animal & Bird Clinic — Veterinary & exotic pet care platform in Kothanur, Bengaluru (liyasvetclinic.vercel.app)\n• Nayak Associates — Legal & real estate advisory case study (private build, no public URL)\n\nYou can explore every available site in the Selected Work section above.`,
     relatedPrompts: ['WHAT SERVICES DOES HE OFFER?', 'HOW MUCH DOES A WEBSITE COST?'],
   },
   {
@@ -179,7 +179,7 @@ export function matchAmexoFallback(query: string): {
   }
 
   return {
-    reply: `I couldn't reach my AI backend just now — please try asking again in a moment.\n\nIn the meantime, I can still help with Mithesh's 7 client projects, services, pricing (₹8,000+ to ₹39,000+), process or tech stack — or you can message him directly on WhatsApp at ${CONTACT.phoneDisplay}.`,
+    reply: `I couldn't reach my AI backend just now — please try asking again in a moment.\n\nIn the meantime, I can still help with Mithesh's 8 client projects, services, pricing (₹8,000+ to ₹39,000+), process or tech stack — or you can message him directly on WhatsApp at ${CONTACT.phoneDisplay}.`,
     relatedPrompts: ['WHO IS MITHESH?', 'SHOW ME HIS WORK', 'HOW MUCH DOES A WEBSITE COST?'],
     matched: false,
   };

@@ -50,10 +50,10 @@ export const HeroSculpture: React.FC = () => {
       pointer.y += (pointer.targetY - pointer.y) * 0.055;
 
       const isDesktop = width >= 768;
-      const cx = width * (isDesktop ? 0.73 : 0.72);
-      const cy = height * (isDesktop ? 0.46 : 0.3);
-      const baseRadius = Math.min(width, height) * (isDesktop ? 0.34 : 0.3);
-      const quiet = isDesktop ? 1 : 0.72;
+      const cx = width * (isDesktop ? 0.73 : 0.62);
+      const cy = height * (isDesktop ? 0.46 : 0.28);
+      const baseRadius = Math.min(width, height) * (isDesktop ? 0.34 : 0.32);
+      const quiet = isDesktop ? 1 : 0.78;
 
       const tiltX = (pointer.x - 0.5) * 0.42;
       const tiltY = (pointer.y - 0.5) * 0.3;

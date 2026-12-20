@@ -139,7 +139,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onReveal, onComplete }) =>
 
         {/* Identity */}
         <div className="flex flex-1 flex-col justify-center">
-          <div className="font-display text-[clamp(3.3rem,13.5vw,12rem)] leading-[0.82] font-black tracking-[-0.055em] uppercase">
+          <div className="font-display text-[clamp(2.35rem,12vw,12rem)] leading-[0.84] font-black tracking-[-0.055em] uppercase sm:leading-[0.82]">
             <span className="block overflow-hidden pb-[0.04em]">
               <motion.span
                 initial={{ y: '110%' }}

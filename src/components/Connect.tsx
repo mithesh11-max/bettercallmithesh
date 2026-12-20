@@ -58,7 +58,7 @@ export const Connect: React.FC = () => {
       id="contact"
       data-nav-theme="dark"
       aria-labelledby="contact-heading"
-      className="relative overflow-hidden bg-ink pt-24 text-paper sm:pt-32 lg:pt-36"
+      className="relative overflow-clip bg-ink pt-20 pb-4 text-paper sm:pt-32 sm:pb-0 lg:pt-36"
     >
       {/* Giant rotating brand watermark */}
       <Asterisk className="animate-spin-slower pointer-events-none absolute -right-[22%] -bottom-[26%] h-[78vw] max-h-[880px] w-[78vw] max-w-[880px] text-paper/[0.04]" />
@@ -75,7 +75,7 @@ export const Connect: React.FC = () => {
         <div className="mt-10 sm:mt-12">
           <h2
             id="contact-heading"
-            className="font-display text-[clamp(2.55rem,8.6vw,8.6rem)] leading-[0.85] font-black tracking-[-0.055em] uppercase"
+            className="font-display text-[clamp(1.85rem,8.2vw,8.6rem)] leading-[0.88] font-black tracking-[-0.055em] uppercase sm:leading-[0.85]"
           >
             <SplitReveal
               lines={['HAVE A GOOD IDEA?', "LET'S MAKE IT", 'extraordinary.']}
@@ -92,7 +92,7 @@ export const Connect: React.FC = () => {
             variants={staggerContainer(0.09)}
             initial="hidden"
             whileInView="show"
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             className="border-t border-paper/15 lg:col-span-7"
           >
             {/* EMAIL — link + copy micro-interaction */}
@@ -121,11 +121,10 @@ export const Connect: React.FC = () => {
                     copiedEmail ? 'Email address copied' : 'Copy email address to clipboard'
                   }
                   data-cursor="pointer"
-                  className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 font-mono-meta text-[9px] tracking-[0.12em] uppercase transition-all duration-300 ${
-                    copiedEmail
+                  className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 font-mono-meta text-[9px] tracking-[0.12em] uppercase transition-all duration-300 ${copiedEmail
                       ? 'border-accent bg-accent text-white'
                       : 'border-paper/20 text-paper/70 hover:border-paper/60 hover:text-paper'
-                  }`}
+                    }`}
                 >
                   {copiedEmail ? (
                     <Check aria-hidden="true" className="h-3.5 w-3.5" />
@@ -239,7 +238,7 @@ export const Connect: React.FC = () => {
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.12 }}
             className="lg:col-span-5"
           >

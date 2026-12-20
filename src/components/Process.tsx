@@ -80,8 +80,21 @@ export const Process: React.FC = () => {
 
     const refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
 
+    // Keep ScrollTrigger positions accurate when lazy images or accordions resize the page.
+    let resizeRaf = 0;
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+          cancelAnimationFrame(resizeRaf);
+          resizeRaf = requestAnimationFrame(() => ScrollTrigger.refresh());
+        })
+        : null;
+    ro?.observe(document.body);
+
     return () => {
       cancelAnimationFrame(refreshFrame);
+      cancelAnimationFrame(resizeRaf);
+      ro?.disconnect();
       mm.revert();
       if (desktopLine) gsap.set(desktopLine, { clearProps: 'transform' });
       if (mobileLine) gsap.set(mobileLine, { clearProps: 'transform' });
@@ -95,7 +108,7 @@ export const Process: React.FC = () => {
       id="process"
       data-nav-theme="dark"
       aria-labelledby="process-heading"
-      className="relative overflow-hidden bg-ink py-24 text-paper sm:py-32 lg:py-36"
+      className="relative overflow-hidden bg-ink py-20 text-paper sm:py-32 lg:py-36"
     >
       {/* Faint editorial column guides */}
       <div
@@ -120,7 +133,7 @@ export const Process: React.FC = () => {
         <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
           <h2
             id="process-heading"
-            className="font-display text-[clamp(2.6rem,7vw,7.2rem)] leading-[0.84] font-black tracking-[-0.055em] uppercase lg:col-span-8"
+            className="font-display text-[clamp(2rem,7vw,7.2rem)] leading-[0.88] font-black tracking-[-0.055em] uppercase sm:leading-[0.84] lg:col-span-8"
           >
             <SplitReveal
               lines={['A CLEAR PROCESS.', 'A CONFIDENT result.']}
@@ -205,17 +218,20 @@ export const Process: React.FC = () => {
               const isEmphasized = prefersReducedMotion || index <= activeStage;
 
               return (
-                <li key={stage.number} className="relative pr-2 pl-10 lg:pt-10 lg:pr-6 lg:pl-0">
+                <li
+                  key={stage.number}
+                  onClick={() => setActiveStage(index)}
+                  className="relative cursor-pointer pr-2 pl-9 sm:pl-10 lg:pt-10 lg:pr-6 lg:pl-0"
+                >
                   {/* Node on the track */}
                   <span
                     aria-hidden="true"
-                    className={`absolute top-0 left-0 flex h-3.5 w-3.5 items-center justify-center rounded-full border transition-all duration-500 ${
-                      isCurrent
+                    className={`absolute top-0 left-0 flex h-3.5 w-3.5 items-center justify-center rounded-full border transition-all duration-500 ${isCurrent
                         ? 'scale-110 border-accent bg-accent shadow-[0_0_0_5px_rgba(255,75,38,0.2)]'
                         : isDone
                           ? 'border-accent bg-ink'
                           : 'border-paper/25 bg-ink'
-                    } lg:top-[-7px]`}
+                      } lg:top-[-7px]`}
                   >
                     {isDone && !isCurrent ? (
                       <span className="h-1 w-1 rounded-full bg-accent" />
@@ -224,9 +240,8 @@ export const Process: React.FC = () => {
 
                   <div className="flex items-center gap-2.5">
                     <span
-                      className={`font-mono-meta text-[10px] tracking-[0.16em] uppercase transition-colors duration-500 ${
-                        isEmphasized ? 'text-accent' : 'text-fog'
-                      }`}
+                      className={`font-mono-meta text-[10px] tracking-[0.16em] uppercase transition-colors duration-500 ${isEmphasized ? 'text-accent' : 'text-fog'
+                        }`}
                     >
                       {stage.number}
                     </span>
@@ -237,17 +252,15 @@ export const Process: React.FC = () => {
                   </div>
 
                   <h3
-                    className={`mt-4 font-display text-[clamp(2rem,3.7vw,3.5rem)] leading-[0.9] font-black tracking-[-0.045em] uppercase transition-colors duration-500 ${
-                      isEmphasized ? 'text-paper' : 'text-paper/40'
-                    }`}
+                    className={`mt-3.5 font-display text-[clamp(1.75rem,4vw,3.5rem)] leading-[0.92] font-black tracking-[-0.045em] uppercase transition-colors duration-500 sm:mt-4 sm:leading-[0.9] ${isEmphasized ? 'text-paper' : 'text-paper/40'
+                      }`}
                   >
                     {stage.title}
                   </h3>
 
                   <p
-                    className={`mt-4 max-w-xs text-sm leading-[1.75] transition-colors duration-500 ${
-                      isEmphasized ? 'text-paper/65' : 'text-paper/35'
-                    }`}
+                    className={`mt-4 max-w-xs text-sm leading-[1.75] transition-colors duration-500 ${isEmphasized ? 'text-paper/65' : 'text-paper/35'
+                      }`}
                   >
                     {stage.description}
                   </p>

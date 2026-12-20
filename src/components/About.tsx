@@ -10,7 +10,7 @@ const INFO_ROWS = [
   { label: 'ROLE', value: 'CREATIVE WEB DEVELOPER' },
   { label: 'LOCATION', value: 'BENGALURU, INDIA' },
   { label: 'APPROACH', value: 'DESIGN × DEVELOPMENT × TECHNOLOGY' },
-  { label: 'EXPERIENCE', value: '7 PRODUCTION CLIENT PLATFORMS' },
+  { label: 'EXPERIENCE', value: '8 PRODUCTION CLIENT PLATFORMS' },
 ];
 
 export const About: React.FC = () => {
@@ -28,7 +28,7 @@ export const About: React.FC = () => {
       id="about"
       data-nav-theme="light"
       aria-labelledby="about-heading"
-      className="relative bg-paper py-24 text-ink sm:py-32 lg:py-36"
+      className="relative overflow-clip bg-paper py-20 text-ink sm:py-32 lg:py-36"
     >
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
         <SectionLabel index="01" title="About" meta="Bengaluru, India" tone="light" />
@@ -36,7 +36,7 @@ export const About: React.FC = () => {
         {/* Editorial heading — line by line, word by word */}
         <h2
           id="about-heading"
-          className="mt-10 font-display text-[clamp(2.65rem,7vw,6.8rem)] leading-[0.86] font-black tracking-[-0.055em] uppercase sm:mt-12"
+          className="mt-10 font-display text-[clamp(1.85rem,7vw,6.8rem)] leading-[0.88] font-black tracking-[-0.055em] uppercase sm:mt-12 sm:leading-[0.86]"
         >
           <SplitReveal
             lines={['DESIGN MINDED.', 'DEVELOPMENT driven.']}
@@ -59,7 +59,7 @@ export const About: React.FC = () => {
               <motion.p
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
+                viewport={{ once: true, amount: 0.12 }}
                 transition={{ duration: 0.75, ease: EASE_OUT }}
                 className="text-base leading-[1.75] text-stone sm:text-[17px]"
               >
@@ -71,7 +71,7 @@ export const About: React.FC = () => {
               <motion.p
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
+                viewport={{ once: true, amount: 0.12 }}
                 transition={{ duration: 0.75, ease: EASE_OUT, delay: 0.1 }}
                 className="text-base leading-[1.75] text-stone sm:text-[17px]"
               >
@@ -88,7 +88,7 @@ export const About: React.FC = () => {
                   key={row.label}
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.4 }}
+                  viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.6, ease: EASE_OUT, delay: idx * 0.06 }}
                   className="group relative grid grid-cols-12 items-baseline gap-x-4 gap-y-1 border-b border-ink/15 py-4 sm:py-5"
                 >
@@ -115,7 +115,7 @@ export const About: React.FC = () => {
                   prefersReducedMotion ? false : { opacity: 0, clipPath: 'inset(10% 0% 0% 0%)' }
                 }
                 whileInView={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.1 }}
                 transition={{ duration: 1.05, ease: EASE_OUT }}
                 className="relative"
               >
@@ -123,7 +123,7 @@ export const About: React.FC = () => {
                   {/* Offset accent plate */}
                   <div
                     aria-hidden="true"
-                    className="absolute -right-4 -bottom-4 h-full w-full border border-accent/70 sm:-right-5 sm:-bottom-5"
+                    className="absolute -right-2.5 -bottom-2.5 h-full w-full border border-accent/70 sm:-right-5 sm:-bottom-5"
                   />
 
                   <div className="group relative aspect-[4/5] w-full overflow-hidden bg-paper-deep">

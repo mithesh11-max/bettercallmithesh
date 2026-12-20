@@ -17,7 +17,7 @@ const AnimatedPrice: React.FC<{ price: string; className?: string }> = ({
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.55 });
+  const inView = useInView(ref, { once: true, amount: 0.15 });
 
   const numeric = Number(price.replace(/[^\d]/g, '')) || 0;
   const hasPlus = price.trim().endsWith('+');
@@ -59,7 +59,7 @@ export const Pricing: React.FC = () => {
       id="pricing"
       data-nav-theme="light"
       aria-labelledby="pricing-heading"
-      className="relative overflow-hidden bg-paper py-24 text-ink sm:py-32 lg:py-36"
+      className="relative overflow-hidden bg-paper py-20 text-ink sm:py-32 lg:py-36"
     >
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
         <SectionLabel
@@ -73,7 +73,7 @@ export const Pricing: React.FC = () => {
         <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
           <h2
             id="pricing-heading"
-            className="font-display text-[clamp(2.6rem,7vw,7.2rem)] leading-[0.84] font-black tracking-[-0.055em] uppercase lg:col-span-8"
+            className="font-display text-[clamp(2rem,7vw,7.2rem)] leading-[0.88] font-black tracking-[-0.055em] uppercase sm:leading-[0.84] lg:col-span-8"
           >
             <SplitReveal
               lines={['CLEAR PACKAGES.', 'SERIOUS value.']}
@@ -99,7 +99,7 @@ export const Pricing: React.FC = () => {
           variants={staggerContainer(0.12, 0.05)}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, amount: 0.12 }}
+          viewport={{ once: true, amount: 0.05 }}
           className="mt-14 grid grid-cols-1 gap-5 sm:mt-16 lg:grid-cols-3 lg:items-stretch lg:gap-6"
         >
           {PRICING_PACKAGES.map((pkg) => {
@@ -112,11 +112,10 @@ export const Pricing: React.FC = () => {
                 className={`flex ${featured ? 'lg:-mt-5' : ''}`}
               >
                 <article
-                  className={`relative flex w-full flex-col overflow-hidden rounded-3xl p-7 sm:p-8 ${
-                    featured
-                      ? 'bg-ink text-paper shadow-[0_44px_90px_-46px_rgba(17,16,14,0.8)]'
-                      : 'border border-ink/12 bg-paper-soft text-ink'
-                  }`}
+                  className={`relative flex w-full flex-col overflow-hidden rounded-3xl p-7 sm:p-8 ${featured
+                    ? 'bg-ink text-paper shadow-[0_44px_90px_-46px_rgba(17,16,14,0.8)]'
+                    : 'border border-ink/12 bg-paper-soft text-ink'
+                    }`}
                 >
                   {/* Warm glow + faint grid on the featured card */}
                   {featured ? (
@@ -141,9 +140,8 @@ export const Pricing: React.FC = () => {
                     {/* Card header */}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <span
-                        className={`font-mono-meta text-[10px] tracking-[0.16em] uppercase ${
-                          featured ? 'text-accent' : 'text-stone'
-                        }`}
+                        className={`font-mono-meta text-[10px] tracking-[0.16em] uppercase ${featured ? 'text-accent' : 'text-stone'
+                          }`}
                       >
                         {pkg.code}
                       </span>
@@ -161,16 +159,14 @@ export const Pricing: React.FC = () => {
                     {/* Tier */}
                     <div className="mt-8">
                       <h3
-                        className={`font-display text-[clamp(2.2rem,3.6vw,3rem)] leading-[0.9] font-black tracking-[-0.045em] uppercase ${
-                          featured ? 'text-paper' : 'text-ink'
-                        }`}
+                        className={`font-display text-[clamp(2.2rem,3.6vw,3rem)] leading-[0.9] font-black tracking-[-0.045em] uppercase ${featured ? 'text-paper' : 'text-ink'
+                          }`}
                       >
                         {pkg.tier}
                       </h3>
                       <p
-                        className={`mt-3 font-mono-meta text-[10px] tracking-[0.16em] uppercase ${
-                          featured ? 'text-paper/50' : 'text-stone'
-                        }`}
+                        className={`mt-3 font-mono-meta text-[10px] tracking-[0.16em] uppercase ${featured ? 'text-paper/50' : 'text-stone'
+                          }`}
                       >
                         {pkg.subtitle}
                       </p>
@@ -178,9 +174,8 @@ export const Pricing: React.FC = () => {
 
                     {/* Price */}
                     <div
-                      className={`mt-8 border-y py-6 ${
-                        featured ? 'border-paper/12' : 'border-ink/10'
-                      }`}
+                      className={`mt-8 border-y py-6 ${featured ? 'border-paper/12' : 'border-ink/10'
+                        }`}
                     >
                       {(() => {
                         const currentNum = Number(pkg.price.replace(/[^\d]/g, '')) || 0;
@@ -196,9 +191,8 @@ export const Pricing: React.FC = () => {
                           <>
                             <div className="flex items-center justify-between gap-3">
                               <span
-                                className={`block font-mono-meta text-[9px] tracking-[0.16em] uppercase ${
-                                  featured ? 'text-paper/45' : 'text-stone'
-                                }`}
+                                className={`block font-mono-meta text-[9px] tracking-[0.16em] uppercase ${featured ? 'text-paper/45' : 'text-stone'
+                                  }`}
                               >
                                 Starting from
                               </span>
@@ -213,18 +207,16 @@ export const Pricing: React.FC = () => {
                               {pkg.originalPrice ? (
                                 <span
                                   aria-label={`Original price ${pkg.originalPrice}`}
-                                  className={`font-display text-xl font-semibold tracking-[-0.03em] line-through decoration-accent/80 decoration-2 tabular-nums sm:text-2xl ${
-                                    featured ? 'text-paper/40' : 'text-ink/40'
-                                  }`}
+                                  className={`font-display text-xl font-semibold tracking-[-0.03em] line-through decoration-accent/80 decoration-2 tabular-nums sm:text-2xl ${featured ? 'text-paper/40' : 'text-ink/40'
+                                    }`}
                                 >
                                   {pkg.originalPrice}
                                 </span>
                               ) : null}
                               <AnimatedPrice
                                 price={pkg.price}
-                                className={`font-display text-[clamp(2.6rem,4.3vw,3.7rem)] leading-none font-black tracking-[-0.045em] ${
-                                  featured ? 'text-paper' : 'text-ink'
-                                }`}
+                                className={`font-display text-[clamp(2.6rem,4.3vw,3.7rem)] leading-none font-black tracking-[-0.045em] ${featured ? 'text-paper' : 'text-ink'
+                                  }`}
                               />
                             </div>
                           </>
@@ -235,9 +227,8 @@ export const Pricing: React.FC = () => {
                     {/* Inclusions */}
                     <div className="mt-7 flex-1">
                       <span
-                        className={`font-mono-meta text-[9px] tracking-[0.16em] uppercase ${
-                          featured ? 'text-paper/45' : 'text-stone'
-                        }`}
+                        className={`font-mono-meta text-[9px] tracking-[0.16em] uppercase ${featured ? 'text-paper/45' : 'text-stone'
+                          }`}
                       >
                         What&apos;s included
                       </span>
@@ -246,16 +237,14 @@ export const Pricing: React.FC = () => {
                           <li key={item} className="flex items-start gap-2.5">
                             <span
                               aria-hidden="true"
-                              className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                                featured ? 'bg-accent text-white' : 'bg-ink text-paper'
-                              }`}
+                              className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${featured ? 'bg-accent text-white' : 'bg-ink text-paper'
+                                }`}
                             >
                               <Check className="h-2.5 w-2.5" strokeWidth={3} />
                             </span>
                             <span
-                              className={`text-sm leading-snug ${
-                                featured ? 'text-paper/80' : 'text-ink/75'
-                              }`}
+                              className={`text-sm leading-snug ${featured ? 'text-paper/80' : 'text-ink/75'
+                                }`}
                             >
                               {item}
                             </span>
@@ -272,11 +261,10 @@ export const Pricing: React.FC = () => {
                         rel="noopener noreferrer"
                         wrapperClassName="w-full"
                         ariaLabel={`Choose ${pkg.tier} package — opens WhatsApp with this package prefilled`}
-                        className={`group flex w-full items-center justify-center gap-2 rounded-full px-6 py-[1.05rem] text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors duration-300 ${
-                          featured
-                            ? 'bg-accent text-white hover:bg-paper hover:text-ink'
-                            : 'bg-ink text-paper hover:bg-accent hover:text-white'
-                        }`}
+                        className={`group flex w-full items-center justify-center gap-2 rounded-full px-6 py-[1.05rem] text-[11px] font-semibold tracking-[0.14em] uppercase transition-colors duration-300 ${featured
+                          ? 'bg-accent text-white hover:bg-paper hover:text-ink'
+                          : 'bg-ink text-paper hover:bg-accent hover:text-white'
+                          }`}
                       >
                         <span>{pkg.ctaLabel}</span>
                         <ArrowUpRight
@@ -285,9 +273,8 @@ export const Pricing: React.FC = () => {
                         />
                       </MagneticButton>
                       <p
-                        className={`mt-3 text-center font-mono-meta text-[8px] leading-relaxed tracking-[0.08em] uppercase sm:text-[9px] sm:tracking-[0.12em] ${
-                          featured ? 'text-paper/40' : 'text-stone'
-                        }`}
+                        className={`mt-3 text-center font-mono-meta text-[8px] leading-relaxed tracking-[0.08em] uppercase sm:text-[9px] sm:tracking-[0.12em] ${featured ? 'text-paper/40' : 'text-stone'
+                          }`}
                       >
                         Opens WhatsApp with this package prefilled
                       </p>

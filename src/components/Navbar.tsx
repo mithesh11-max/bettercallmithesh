@@ -160,15 +160,13 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
         animate={introDone ? { y: 0, opacity: 1 } : { y: -22, opacity: 0 }}
         transition={{ duration: 0.85, ease: EASE_OUT, delay: 0.05 }}
         style={{ pointerEvents: introDone ? 'auto' : 'none' }}
-        className={`fixed inset-x-0 top-0 z-[100] transition-[background-color,border-color,color,backdrop-filter] duration-500 ${
-          isDark ? 'text-paper' : 'text-ink'
-        } ${
-          scrolled && !mobileOpen
+        className={`fixed inset-x-0 top-0 z-[100] transition-[background-color,border-color,color,backdrop-filter] duration-500 ${isDark ? 'text-paper' : 'text-ink'
+          } ${scrolled && !mobileOpen
             ? isDark
               ? 'border-b border-paper/10 bg-ink/80 backdrop-blur-md'
               : 'border-b border-ink/10 bg-paper/80 backdrop-blur-md'
             : 'border-b border-transparent bg-transparent'
-        }`}
+          }`}
       >
         {/* Reading progress hairline */}
         <motion.div
@@ -178,9 +176,8 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
         />
 
         <div
-          className={`mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-5 transition-[padding] duration-500 sm:px-8 lg:px-12 ${
-            scrolled ? 'py-3' : 'py-4 sm:py-5'
-          }`}
+          className={`mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-5 transition-[padding] duration-500 sm:px-8 lg:px-12 ${scrolled ? 'py-3' : 'py-4 sm:py-5'
+            }`}
         >
           {/* Brand */}
           <button
@@ -216,9 +213,8 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
                     >
                       <span className="relative block h-[12px] overflow-hidden leading-[12px]">
                         <span
-                          className={`block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full ${
-                            isActive ? 'text-current' : 'text-current/60 group-hover:text-current'
-                          }`}
+                          className={`block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full ${isActive ? 'text-current' : 'text-current/60 group-hover:text-current'
+                            }`}
                         >
                           {item.label}
                         </span>
@@ -254,11 +250,10 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
               href={CONTACT.whatsappGeneral}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors duration-300 ${
-                isDark
+              className={`group inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors duration-300 ${isDark
                   ? 'bg-paper text-ink hover:bg-accent hover:text-white'
                   : 'bg-ink text-paper hover:bg-accent hover:text-white'
-              }`}
+                }`}
             >
               <span>Let&apos;s Talk</span>
               <ArrowUpRight
@@ -274,11 +269,10 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
               href={CONTACT.whatsappGeneral}
               target="_blank"
               rel="noopener noreferrer"
-              className={`hidden items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors duration-300 sm:inline-flex ${
-                isDark
+              className={`hidden items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors duration-300 sm:inline-flex ${isDark
                   ? 'bg-paper text-ink hover:bg-accent hover:text-white'
                   : 'bg-ink text-paper hover:bg-accent hover:text-white'
-              }`}
+                }`}
             >
               <span>Let&apos;s Talk</span>
               <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -291,22 +285,19 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation-overlay"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              className={`relative z-[110] flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-300 ${
-                isDark
+              className={`relative z-[110] flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-300 ${isDark
                   ? 'border-paper/20 text-paper hover:border-accent'
                   : 'border-ink/20 text-ink hover:border-accent'
-              }`}
+                }`}
             >
               <span className="relative block h-[11px] w-[18px]" aria-hidden="true">
                 <span
-                  className={`absolute top-0 left-0 h-px w-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    mobileOpen ? 'translate-y-[5px] rotate-45' : ''
-                  }`}
+                  className={`absolute top-0 left-0 h-px w-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${mobileOpen ? 'translate-y-[5px] rotate-45' : ''
+                    }`}
                 />
                 <span
-                  className={`absolute bottom-0 left-0 h-px w-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    mobileOpen ? '-translate-y-[5px] -rotate-45' : ''
-                  }`}
+                  className={`absolute bottom-0 left-0 h-px w-full bg-current transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${mobileOpen ? '-translate-y-[5px] -rotate-45' : ''
+                    }`}
                 />
               </span>
             </button>
@@ -333,12 +324,12 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
               prefersReducedMotion
                 ? { opacity: 0, transition: { duration: 0.2 } }
                 : {
-                    clipPath: 'inset(0% 0% 100% 0%)',
-                    transition: { duration: 0.5, ease: EASE_IN_OUT },
-                  }
+                  clipPath: 'inset(0% 0% 100% 0%)',
+                  transition: { duration: 0.5, ease: EASE_IN_OUT },
+                }
             }
             transition={{ duration: 0.68, ease: EASE_IN_OUT }}
-            className="fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-ink px-5 pt-24 pb-8 text-paper sm:px-8 xl:hidden"
+            className="fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-ink px-5 pt-20 pb-[max(2rem,env(safe-area-inset-bottom))] text-paper sm:px-8 sm:pt-24 xl:hidden"
           >
             {/* Faint editorial column guides */}
             <div
@@ -370,9 +361,9 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
                           e.preventDefault();
                           scrollToSection(item.id);
                         }}
-                        className="group flex items-baseline justify-between gap-4 py-3 sm:py-3.5"
+                        className="group flex items-baseline justify-between gap-4 py-2.5 sm:py-3.5"
                       >
-                        <span className="font-display text-[clamp(1.85rem,5.6vh,3rem)] leading-[0.95] font-bold tracking-[-0.04em] uppercase transition-[color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 group-hover:text-accent">
+                        <span className="font-display text-[clamp(1.6rem,4.8vh,3rem)] leading-[0.95] font-bold tracking-[-0.04em] uppercase transition-[color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 group-hover:text-accent">
                           {item.label}
                         </span>
                         <span className="font-mono-meta text-[10px] tracking-[0.16em] text-fog transition-colors duration-300 group-hover:text-accent">

@@ -67,7 +67,7 @@ export const PROJECTS: ProjectItem[] = [
     statusLabel: 'LIVE WEBSITE',
     tags: ['Web Architecture', 'Product Catalogue', 'Performance'],
     accent: '#4C9AFF',
-    aspect: 'aspect-[21/10]',
+    aspect: 'aspect-[16/10] sm:aspect-[21/10]',
   },
   {
     id: 'imitation-tattoo-studio',
@@ -99,7 +99,7 @@ export const PROJECTS: ProjectItem[] = [
     statusLabel: 'LIVE WEBSITE',
     tags: ['Healthcare UX', 'Treatment Showcase', 'Appointments'],
     accent: '#8FD9C9',
-    aspect: 'aspect-[21/10]',
+    aspect: 'aspect-[16/10] sm:aspect-[21/10]',
   },
   {
     id: 'in-design-fabrics',
@@ -115,7 +115,7 @@ export const PROJECTS: ProjectItem[] = [
     statusLabel: 'ARCHIVED BUILD',
     tags: ['Luxury Catalogue', 'Editorial Positioning', 'Direct Inquiry'],
     accent: '#C9A15C',
-    aspect: 'aspect-[21/8]',
+    aspect: 'aspect-[16/10] sm:aspect-[21/8]',
     archived: true,
   },
   {
@@ -132,7 +132,7 @@ export const PROJECTS: ProjectItem[] = [
     statusLabel: 'LIVE WEBSITE',
     tags: ['1:1 3D Walkthroughs', 'Architecture', 'Custom Frontend'],
     accent: '#BDD46E',
-    aspect: 'aspect-[21/10]',
+    aspect: 'aspect-[16/10] sm:aspect-[21/10]',
   },
   {
     id: 'chandnis-academy',
@@ -148,11 +148,27 @@ export const PROJECTS: ProjectItem[] = [
     statusLabel: 'LIVE WEBSITE',
     tags: ['Brand Platform', 'Programme Architecture', 'Local SEO'],
     accent: '#D852CE',
-    aspect: 'aspect-[21/10]',
+    aspect: 'aspect-[16/10] sm:aspect-[21/10]',
+  },
+  {
+    id: 'liyas-vet-clinic',
+    index: '07',
+    title: "Liya's Animal & Bird Clinic",
+    industry: 'Veterinary & Exotic Pet Care',
+    description:
+      'A multi-page veterinary clinic platform in Kothanur, Bengaluru — presenting care for dogs, cats, birds and exotic pets with warm editorial clarity and direct booking.',
+    image: '/assets/work/08-liyas-vet-clinic.jpg',
+    imageAlt: "Liya's Animal & Bird Clinic live website homepage showing little lives big love with golden retriever",
+    liveUrl: 'https://liyasvetclinic.vercel.app/',
+    displayDomain: 'liyasvetclinic.vercel.app',
+    statusLabel: 'LIVE WEBSITE',
+    tags: ['Clinic Platform', 'Multi-Page UX', 'Local SEO'],
+    accent: '#5E9BFF',
+    aspect: 'aspect-[16/10] sm:aspect-[21/10]',
   },
   {
     id: 'nayak-associates',
-    index: '07',
+    index: '08',
     title: 'Nayak Associates',
     industry: 'Legal & Real Estate',
     description:

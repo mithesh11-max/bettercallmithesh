@@ -158,7 +158,7 @@ export const AmexoLauncher: React.FC<AmexoLauncherProps> = ({ ready }) => {
   return (
     <>
       {/* Floating trigger */}
-      <div className="pointer-events-none fixed right-4 bottom-4 z-[70] sm:right-7 sm:bottom-7">
+      <div className="pointer-events-none fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[70] sm:right-7 sm:bottom-7">
         <AnimatePresence>
           {showLauncherButton ? (
             <motion.div
@@ -235,7 +235,7 @@ export const AmexoLauncher: React.FC<AmexoLauncherProps> = ({ ready }) => {
               animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.97 }}
               transition={{ duration: prefersReducedMotion ? 0.15 : 0.45, ease: EASE_OUT }}
-              className="fixed inset-x-0 bottom-0 z-[130] flex h-[600px] max-h-[84svh] w-full flex-col overflow-hidden rounded-t-3xl border border-ink/10 bg-paper-soft text-ink shadow-[0_40px_120px_-30px_rgba(0,0,0,0.65)] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[424px] sm:rounded-3xl"
+              className="fixed inset-x-0 bottom-0 z-[130] flex h-[82dvh] max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-ink/10 bg-paper-soft text-ink shadow-[0_40px_120px_-30px_rgba(0,0,0,0.65)] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-[600px] sm:max-h-[84svh] sm:w-[424px] sm:rounded-3xl"
             >
               {/* Mobile sheet grabber */}
               <div

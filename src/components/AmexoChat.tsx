@@ -549,7 +549,7 @@ export const AmexoChat: React.FC<AmexoChatProps> = ({
         aria-live="polite"
         aria-label="AMEXO conversation messages"
         className={`chat-scroll flex flex-col gap-4 overflow-y-auto bg-paper-soft px-4 py-5 sm:px-5 ${
-          isCompact ? 'min-h-0 flex-1' : 'h-[440px] sm:h-[540px]'
+          isCompact ? 'min-h-0 flex-1' : 'h-[380px] sm:h-[540px]'
         }`}
       >
         <AnimatePresence initial={false}>
@@ -732,7 +732,7 @@ export const AmexoChat: React.FC<AmexoChatProps> = ({
           placeholder="Ask me anything…"
           autoComplete="off"
           enterKeyHint="send"
-          className="max-h-32 min-w-0 flex-1 resize-none overflow-y-auto rounded-2xl border border-ink/12 bg-paper-soft px-4 py-2.5 text-sm leading-relaxed text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-stone/70 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none"
+          className="max-h-32 min-w-0 flex-1 resize-none overflow-y-auto rounded-2xl border border-ink/12 bg-paper-soft px-4 py-2.5 text-base leading-relaxed text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-stone/70 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none sm:text-[15px]"
         />
 
         {isStreaming ? (

@@ -1,22 +1,39 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { CONTACT, NAV_ITEMS } from '../data/portfolioData';
+import { POPULAR_SEARCH_GROUPS } from '../data/seoPages';
 import { Asterisk } from './Asterisk';
 import { SplitReveal } from './SplitReveal';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onNavigate?: (path: string) => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const prefersReducedMotion = useReducedMotion();
+  const [openFooterGroup, setOpenFooterGroup] = useState<string>('');
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
-  const scrollToSection = (id: string) => {
+  const navigateOrScroll = (target: string) => {
+    if (onNavigate) {
+      onNavigate(target);
+      return;
+    }
+    const id = target.replace(/^\/?#/, '');
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
+  };
+
+  const handleRouteClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigateOrScroll(path);
   };
 
   return (
@@ -60,11 +77,8 @@ export const Footer: React.FC = () => {
               {NAV_ITEMS.map((item) => (
                 <li key={item.id}>
                   <a
-                    href={`#${item.id}`}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      scrollToSection(item.id);
-                    }}
+                    href={`/#${item.id}`}
+                    onClick={(event) => handleRouteClick(event, `/#${item.id}`)}
                     data-cursor="pointer"
                     className="group inline-flex items-baseline gap-2 font-mono-meta text-[11px] tracking-[0.1em] text-paper/65 uppercase transition-colors duration-300 hover:text-accent"
                   >
@@ -126,6 +140,90 @@ export const Footer: React.FC = () => {
                 </a>
               </li>
             </ul>
+          </div>
+        </div>
+
+        {/* Footer SEO Discovery: POPULAR SEARCHES */}
+        <div className="border-b border-paper/12 py-10">
+          <div className="font-mono-meta text-[10px] tracking-[0.16em] text-paper/45 uppercase">
+            POPULAR SEARCHES
+          </div>
+
+          {/* Desktop naturally wrapping keyword columns */}
+          <div className="mt-5 hidden gap-6 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+            {POPULAR_SEARCH_GROUPS.map((group) => (
+              <div key={group.id} className="space-y-2">
+                <div className="font-mono-meta text-[9px] tracking-[0.14em] text-accent uppercase">
+                  {group.title}
+                </div>
+                <div className="flex flex-wrap items-center gap-y-1 text-xs leading-relaxed">
+                  {group.links.slice(0, 6).map((item, idx, arr) => (
+                    <React.Fragment key={`footer-${group.id}-${item.label}`}>
+                      <a
+                        href={`/${item.slug}`}
+                        onClick={(e) => handleRouteClick(e, `/${item.slug}`)}
+                        data-cursor="pointer"
+                        className="text-paper/55 transition-colors hover:text-paper"
+                      >
+                        {item.label}
+                      </a>
+                      {idx < arr.length - 1 ? (
+                        <span aria-hidden="true" className="mx-2 text-paper/20">
+                          |
+                        </span>
+                      ) : null}
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile collapsible groups */}
+          <div className="mt-4 divide-y divide-paper/10 sm:hidden">
+            {POPULAR_SEARCH_GROUPS.map((group) => {
+              const isOpen = openFooterGroup === group.id;
+              return (
+                <div key={`footer-m-${group.id}`} className="py-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFooterGroup(isOpen ? '' : group.id)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between text-left"
+                  >
+                    <span className="font-mono-meta text-[10px] tracking-[0.12em] text-paper/75 uppercase">
+                      {group.title}
+                    </span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`h-3.5 w-3.5 text-accent transition-transform duration-300 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-y-1 text-xs leading-relaxed">
+                      {group.links.slice(0, 6).map((item, idx, arr) => (
+                        <React.Fragment key={`fm-${group.id}-${item.label}`}>
+                          <a
+                            href={`/${item.slug}`}
+                            onClick={(e) => handleRouteClick(e, `/${item.slug}`)}
+                            className="text-paper/60 transition-colors hover:text-accent"
+                          >
+                            {item.label}
+                          </a>
+                          {idx < arr.length - 1 ? (
+                            <span aria-hidden="true" className="mx-2 text-paper/20">
+                              |
+                            </span>
+                          ) : null}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
         </div>
 

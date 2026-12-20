@@ -15,9 +15,10 @@ type Theme = 'light' | 'dark';
 
 interface NavbarProps {
   introDone: boolean;
+  onNavigate?: (path: string) => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
+export const Navbar: React.FC<NavbarProps> = ({ introDone, onNavigate }) => {
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -133,6 +134,12 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
     const wasOpen = mobileOpen;
     setMobileOpen(false);
     document.body.style.overflow = '';
+    if (onNavigate && window.location.pathname !== '/') {
+      const go = () => onNavigate(`/#${id}`);
+      if (wasOpen) window.setTimeout(go, 90);
+      else go();
+      return;
+    }
     const run = () => {
       const el = document.getElementById(id);
       if (el) {
@@ -148,6 +155,10 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
 
   const scrollToTop = () => {
     setMobileOpen(false);
+    if (onNavigate && window.location.pathname !== '/') {
+      onNavigate('/');
+      return;
+    }
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
@@ -203,7 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
                 return (
                   <li key={item.id}>
                     <a
-                      href={`#${item.id}`}
+                      href={`/#${item.id}`}
                       onClick={(e) => {
                         e.preventDefault();
                         scrollToSection(item.id);
@@ -356,7 +367,7 @@ export const Navbar: React.FC<NavbarProps> = ({ introDone }) => {
                       }}
                     >
                       <a
-                        href={`#${item.id}`}
+                        href={`/#${item.id}`}
                         onClick={(e) => {
                           e.preventDefault();
                           scrollToSection(item.id);

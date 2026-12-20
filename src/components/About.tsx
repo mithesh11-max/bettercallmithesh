@@ -15,17 +15,26 @@ const INFO_ROWS = [
 
 export const About: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
   const figureRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress: sectionProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const headingDrift = useTransform(sectionProgress, [0, 1], [-18, 22]);
 
   const { scrollYProgress } = useScroll({
     target: figureRef,
     offset: ['start end', 'end start'],
   });
-  const portraitY = useTransform(scrollYProgress, [0, 1], [-16, 16]);
+  const portraitY = useTransform(scrollYProgress, [0, 1], [-22, 22]);
+  const portraitScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.08, 1.0, 1.05]);
 
   return (
     <section
       id="about"
+      ref={sectionRef}
       data-nav-theme="light"
       aria-labelledby="about-heading"
       className="relative overflow-clip bg-paper py-20 text-ink sm:py-32 lg:py-36"
@@ -33,9 +42,10 @@ export const About: React.FC = () => {
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
         <SectionLabel index="01" title="About" meta="Bengaluru, India" tone="light" />
 
-        {/* Editorial heading — line by line, word by word */}
-        <h2
+        {/* Editorial heading — scroll-linked drift */}
+        <motion.h2
           id="about-heading"
+          style={prefersReducedMotion ? undefined : { x: headingDrift }}
           className="mt-10 font-display text-[clamp(1.85rem,7vw,6.8rem)] leading-[0.88] font-black tracking-[-0.055em] uppercase sm:mt-12 sm:leading-[0.86]"
         >
           <SplitReveal
@@ -44,7 +54,8 @@ export const About: React.FC = () => {
             lineClassNames={['', 'md:pl-[12vw]']}
             stagger={0.06}
           />
-        </h2>
+          {/* Editorial heading closing tag */}
+        </motion.h2>
 
         <div className="mt-16 grid grid-cols-1 gap-16 sm:mt-20 lg:grid-cols-12 lg:gap-12">
           {/* Left: statement, narrative, metadata */}
@@ -55,29 +66,18 @@ export const About: React.FC = () => {
               accentWord="attention."
             />
 
-            <div className="mt-10 grid gap-6 border-t border-ink/15 pt-8 sm:grid-cols-2 sm:gap-10">
+            <div className="mt-8 border-t border-ink/15 pt-7">
               <motion.p
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.12 }}
                 transition={{ duration: 0.75, ease: EASE_OUT }}
-                className="text-base leading-[1.75] text-stone sm:text-[17px]"
+                className="max-w-2xl text-base leading-[1.7] text-stone sm:text-[17px]"
               >
-                I&apos;m Mithesh Priyan M — a creative web developer based in Bengaluru, India. I
-                work directly with ambitious founders, brands and companies to build custom
-                websites with agency-level design, thoughtful interactions and high-performance
-                development.
-              </motion.p>
-              <motion.p
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{ duration: 0.75, ease: EASE_OUT, delay: 0.1 }}
-                className="text-base leading-[1.75] text-stone sm:text-[17px]"
-              >
-                My approach combines creative direction, frontend engineering and an obsessive eye
-                for detail — creating digital experiences that look exceptional and work
-                flawlessly.
+                I&apos;m Mithesh Priyan M — a Bengaluru developer who handles creative direction,
+                React &amp; TypeScript engineering, and motion under one roof. No agency layers:
+                8 client platforms shipped from scratch across clinics, academies, luxury retail,
+                manufacturing, and architecture.
               </motion.p>
             </div>
 
@@ -128,7 +128,9 @@ export const About: React.FC = () => {
 
                   <div className="group relative aspect-[4/5] w-full overflow-hidden bg-paper-deep">
                     <motion.div
-                      style={prefersReducedMotion ? undefined : { y: portraitY }}
+                      style={
+                        prefersReducedMotion ? undefined : { y: portraitY, scale: portraitScale }
+                      }
                       className="absolute inset-x-0 -inset-y-[7%]"
                     >
                       <img

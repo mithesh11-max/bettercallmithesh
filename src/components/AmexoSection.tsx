@@ -67,12 +67,10 @@ export const AmexoSection: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.12 }}
               transition={{ duration: 0.75, ease: EASE_OUT, delay: 0.15 }}
-              className="mt-7 max-w-md text-[15px] leading-[1.8] text-paper/65 sm:text-base"
+              className="mt-6 max-w-md text-[15px] leading-[1.75] text-paper/65 sm:text-base"
             >
-              Ask anything — Mithesh&rsquo;s work, services, pricing and process, or a
-              completely unrelated question about science, code, writing or everyday life.
-              AMEXO is a full general-purpose AI assistant, streaming thoughtful answers
-              through a secure server-side gateway. No API keys ever touch the browser.
+              Ask AMEXO about Mithesh&rsquo;s 8 projects, pricing, stack, or timelines — or any
+              general question.
             </motion.p>
 
             {/* Capability pillars */}

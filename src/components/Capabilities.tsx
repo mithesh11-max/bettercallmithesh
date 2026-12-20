@@ -1,5 +1,11 @@
-import React, { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
 import { Check, MousePointer2, Plus } from 'lucide-react';
 import { SERVICES } from '../data/portfolioData';
 import { EASE_OUT } from '../lib/motion';
@@ -356,8 +362,15 @@ const SPECIMENS: React.FC[] = [
 
 export const Capabilities: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [previewIndex, setPreviewIndex] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const headingDrift = useTransform(scrollYProgress, [0, 1], [-16, 18]);
 
   const previewService = SERVICES[previewIndex];
   const ActiveSpecimen = SPECIMENS[previewIndex];
@@ -365,6 +378,7 @@ export const Capabilities: React.FC = () => {
   return (
     <section
       id="capabilities"
+      ref={sectionRef}
       data-nav-theme="light"
       aria-labelledby="capabilities-heading"
       className="relative overflow-clip bg-paper py-20 text-ink sm:py-32 lg:py-36"
@@ -379,8 +393,9 @@ export const Capabilities: React.FC = () => {
 
         {/* Opener */}
         <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
-          <h2
+          <motion.h2
             id="capabilities-heading"
+            style={prefersReducedMotion ? undefined : { x: headingDrift }}
             className="font-display text-[clamp(1.75rem,6.8vw,7.2rem)] leading-[0.88] font-black tracking-[-0.055em] uppercase sm:leading-[0.84] lg:col-span-8"
           >
             <SplitReveal
@@ -389,12 +404,11 @@ export const Capabilities: React.FC = () => {
               lineClassNames={['', 'md:pl-[6vw]']}
               stagger={0.055}
             />
-          </h2>
+          </motion.h2>
 
           <div className="lg:col-span-4 lg:pb-1">
             <p className="max-w-sm text-sm leading-[1.75] text-stone sm:text-[15px]">
-              One independent partner from first sketch to final deploy — six disciplines that
-              cover the full life of a distinctive website.
+              Design, frontend code, motion, and launch — six core capabilities handled directly.
             </p>
           </div>
         </div>
@@ -478,16 +492,33 @@ export const Capabilities: React.FC = () => {
                               {service.description}
                             </p>
 
-                            {/* Deliverables also surface inline when the specimen panel is hidden */}
-                            <div className="mt-4 flex flex-wrap gap-1.5 lg:hidden">
-                              {service.deliverables.map((item) => (
-                                <span
-                                  key={item}
-                                  className="rounded-full border border-ink/12 bg-paper-soft px-2.5 py-1 font-mono-meta text-[9px] tracking-[0.08em] text-stone uppercase"
-                                >
-                                  {item}
-                                </span>
-                              ))}
+                            {/* Mobile live specimen + deliverables */}
+                            <div className="mt-5 space-y-4 lg:hidden">
+                              <div className="relative h-[265px] w-full overflow-hidden rounded-2xl border border-ink/12 bg-paper-soft p-5">
+                                <div
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute inset-0"
+                                  style={{
+                                    backgroundImage:
+                                      'linear-gradient(to right, rgba(17,16,14,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,16,14,0.04) 1px, transparent 1px)',
+                                    backgroundSize: '42px 42px',
+                                  }}
+                                />
+                                <div className="relative h-full w-full">
+                                  {React.createElement(SPECIMENS[index])}
+                                </div>
+                              </div>
+
+                              <div className="flex flex-wrap gap-1.5">
+                                {service.deliverables.map((item) => (
+                                  <span
+                                    key={item}
+                                    className="rounded-full border border-ink/12 bg-paper-soft px-2.5 py-1 font-mono-meta text-[9px] tracking-[0.08em] text-stone uppercase"
+                                  >
+                                    {item}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
                           </div>
                         </motion.div>

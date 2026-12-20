@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { CONTACT } from '../data/portfolioData';
 import { EASE_OUT, riseUp, staggerContainer } from '../lib/motion';
@@ -22,6 +22,15 @@ function formatIST(): string {
 
 export const Connect: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
+  const connectRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: connectRef,
+    offset: ['start end', 'end end'],
+  });
+  const watermarkRotate = useTransform(scrollYProgress, [0, 1], [0, 95]);
+  const watermarkScale = useTransform(scrollYProgress, [0, 1], [0.86, 1.06]);
+  const headingDrift = useTransform(scrollYProgress, [0, 1], [-14, 14]);
 
   const [istTime, setIstTime] = useState(() => formatIST());
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -56,12 +65,23 @@ export const Connect: React.FC = () => {
   return (
     <section
       id="contact"
+      ref={connectRef}
       data-nav-theme="dark"
       aria-labelledby="contact-heading"
-      className="relative overflow-clip bg-ink pt-20 pb-4 text-paper sm:pt-32 sm:pb-0 lg:pt-36"
+      className="relative overflow-clip bg-ink pt-20 pb-12 text-paper sm:pt-32 sm:pb-16 lg:pt-36"
     >
-      {/* Giant rotating brand watermark */}
-      <Asterisk className="animate-spin-slower pointer-events-none absolute -right-[22%] -bottom-[26%] h-[78vw] max-h-[880px] w-[78vw] max-w-[880px] text-paper/[0.04]" />
+      {/* Scroll-driven rotating brand watermark */}
+      <motion.div
+        aria-hidden="true"
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { rotate: watermarkRotate, scale: watermarkScale }
+        }
+        className="pointer-events-none absolute -right-[22%] -bottom-[26%] h-[78vw] max-h-[880px] w-[78vw] max-w-[880px]"
+      >
+        <Asterisk className="h-full w-full text-paper/[0.045]" />
+      </motion.div>
 
       <div className="relative mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
         <SectionLabel
@@ -73,8 +93,9 @@ export const Connect: React.FC = () => {
 
         {/* Cinematic headline */}
         <div className="mt-10 sm:mt-12">
-          <h2
+          <motion.h2
             id="contact-heading"
+            style={prefersReducedMotion ? undefined : { x: headingDrift }}
             className="font-display text-[clamp(1.85rem,8.2vw,8.6rem)] leading-[0.88] font-black tracking-[-0.055em] uppercase sm:leading-[0.85]"
           >
             <SplitReveal
@@ -83,7 +104,7 @@ export const Connect: React.FC = () => {
               lineClassNames={['', 'md:pl-[7vw]', 'md:pl-[2vw]']}
               stagger={0.075}
             />
-          </h2>
+          </motion.h2>
         </div>
 
         <div className="mt-14 grid grid-cols-1 gap-12 sm:mt-16 lg:grid-cols-12 lg:gap-14">
@@ -255,9 +276,9 @@ export const Connect: React.FC = () => {
                 <h3 className="mt-5 font-display text-[clamp(1.75rem,2.7vw,2.45rem)] leading-[1.02] font-black tracking-[-0.035em] text-paper uppercase">
                   Tell me what you&rsquo;re building.
                 </h3>
-                <p className="mt-4 text-sm leading-[1.8] text-paper/65 sm:text-[15px]">
-                  Share the goal, the timeline and any references you love — you&rsquo;ll hear back
-                  from me directly, usually within a few hours (IST).
+                <p className="mt-4 text-sm leading-[1.75] text-paper/65 sm:text-[15px]">
+                  Share your goal and timeline on WhatsApp — direct reply from Mithesh, usually
+                  within a few hours (IST).
                 </p>
 
                 <div className="mt-8">

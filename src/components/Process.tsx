@@ -145,8 +145,7 @@ export const Process: React.FC = () => {
 
           <div className="lg:col-span-4 lg:pb-1">
             <p className="max-w-sm text-sm leading-[1.75] text-paper/65 sm:text-[15px]">
-              No black boxes and no endless revisions — a calm, linear rhythm that carries a
-              project from first conversation to launch day.
+              Four fast, focused stages from brief to production launch.
             </p>
           </div>
         </div>

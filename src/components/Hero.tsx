@@ -1,5 +1,12 @@
 import React, { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { CONTACT } from '../data/portfolioData';
 import { EASE_OUT, riseUp, staggerContainer } from '../lib/motion';
@@ -26,14 +33,20 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
   const prefersReducedMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
 
-  const { scrollYProgress } = useScroll({
+  const { scrollY, scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 50, stiffness: 320 });
+  const marqueeSkew = useTransform(smoothVelocity, [-1800, 1800], [-6, 6]);
 
-  // Subtle depth only — calmer on short mobile screens so text never crowds CTAs.
-  const textY = useTransform(scrollYProgress, [0, 1], [0, 48]);
-  const visualY = useTransform(scrollYProgress, [0, 1], [0, 40]);
+  // Tactile scroll depth on desktop & mobile — headline glides up while sculpture scales & rotates.
+  const textY = useTransform(scrollYProgress, [0, 1], [0, 56]);
+  const textScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, 0.35]);
+  const visualY = useTransform(scrollYProgress, [0, 1], [0, 44]);
+  const visualScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
 
   const scrollToWork = (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
@@ -54,7 +67,7 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
       {/* Pointer-reactive orbital drawing */}
       <motion.div
         aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { y: visualY }}
+        style={prefersReducedMotion ? undefined : { y: visualY, scale: visualScale }}
         className="pointer-events-none absolute inset-0"
       >
         <HeroSculpture />
@@ -93,7 +106,9 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
 
         {/* Oversized headline — the main event */}
         <motion.div
-          style={prefersReducedMotion ? undefined : { y: textY }}
+          style={
+            prefersReducedMotion ? undefined : { y: textY, scale: textScale, opacity: textOpacity }
+          }
           className="flex flex-1 flex-col justify-center py-6 sm:py-12 lg:py-10"
         >
           <motion.p
@@ -126,13 +141,12 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
           variants={staggerContainer(0.12, 0.55)}
           className="grid grid-cols-1 gap-8 border-t border-ink/15 pt-6 lg:grid-cols-12 lg:items-end lg:gap-10"
         >
-          <motion.div variants={riseUp} className="space-y-2 lg:col-span-6">
+          <motion.div variants={riseUp} className="space-y-1.5 lg:col-span-6">
             <p className="max-w-xl text-base leading-relaxed text-ink/85 sm:text-lg">
-              I design and develop distinctive digital experiences for brands and businesses that
-              want to stand out.
+              Custom websites, sharp UI, and high-impact motion — engineered for brands ready to stand out.
             </p>
-            <p className="text-sm text-stone sm:text-[15px]">
-              Independent creative developer based in Bengaluru, India.
+            <p className="font-mono-meta text-[11px] tracking-[0.08em] text-stone uppercase">
+              8 live platforms shipped · Bengaluru, India · Starting ₹8,000+
             </p>
           </motion.div>
 
@@ -170,11 +184,12 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
         </motion.div>
       </div>
 
-      {/* Editorial ticker seam */}
+      {/* Editorial ticker seam with scroll-velocity skew */}
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0 }}
         animate={introDone ? { opacity: 1 } : { opacity: 0 }}
         transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.65 }}
+        style={prefersReducedMotion ? undefined : { skewX: marqueeSkew }}
         className="relative z-10 overflow-hidden border-t border-ink/10 bg-ink py-3.5 text-paper"
       >
         <div className="animate-marquee" aria-hidden="true">

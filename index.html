@@ -4,24 +4,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Mithesh Priyan M — Creative Web Developer &amp; Digital Experience Designer</title>
+  <title>Mithesh Priyan M — Freelance Creative Web Developer in Bengaluru</title>
   <meta name="description"
-    content="Independent creative web developer based in Bengaluru, India. Designing and building distinctive, high-performance websites, custom digital experiences, and interactive brand platforms." />
-  <meta name="theme-color" content="#101010" />
+    content="Independent creative web developer in Bengaluru, India. Custom websites, interactive UI/UX, e-commerce, and AI experiences starting at ₹8,000+." />
+  <meta name="theme-color" content="#f3efe7" />
   <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://bettercallmithesh.vercel.app/" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Mithesh Priyan M — Creative Web Developer" />
+  <meta property="og:site_name" content="Better Call Mithesh" />
+  <meta property="og:title" content="Mithesh Priyan M — Freelance Creative Web Developer in Bengaluru" />
   <meta property="og:description"
-    content="I design and develop distinctive digital experiences for brands and businesses that want to stand out. Based in Bengaluru, India." />
-  <meta property="og:image" content="/assets/portrait.jpg" />
+    content="Independent creative web developer in Bengaluru, India. Custom websites, interactive UI/UX, e-commerce, and AI experiences starting at ₹8,000+." />
+  <meta property="og:url" content="https://bettercallmithesh.vercel.app/" />
+  <meta property="og:image" content="https://bettercallmithesh.vercel.app/assets/portrait.jpg" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Mithesh Priyan M — Creative Web Developer" />
+  <meta name="twitter:title" content="Mithesh Priyan M — Freelance Creative Web Developer in Bengaluru" />
   <meta name="twitter:description"
-    content="Independent creative developer based in Bengaluru, India. Agency-level design, thoughtful interactions, and high-performance development." />
+    content="Custom websites, interactive UI/UX, e-commerce, and AI experiences built in Bengaluru starting at ₹8,000+." />
+  <meta name="twitter:image" content="https://bettercallmithesh.vercel.app/assets/portrait.jpg" />
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml"
@@ -29,34 +33,57 @@
   <link rel="alternate icon" type="image/png" href="/assets/favicon.png" />
   <link rel="apple-touch-icon" href="/assets/favicon.png" />
 
-  <!-- Typography: Space Grotesk, Satoshi, Inter, JetBrains Mono -->
+  <!-- Typography: Satoshi, Inter, Instrument Serif, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
 
   <!-- Structured Data -->
-  <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Mithesh Priyan M",
-        "jobTitle": "Creative Web Developer",
-        "url": "https://mitheshpriyan.com",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Bengaluru",
-          "addressCountry": "IN"
+  <script id="dynamic-route-jsonld" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://bettercallmithesh.vercel.app/#website",
+          "name": "Better Call Mithesh — Mithesh Priyan M",
+          "url": "https://bettercallmithesh.vercel.app/"
         },
-        "email": "m.mitheshpriyan11@gmail.com",
-        "telephone": "+917892494411"
-      }
-    </script>
+        {
+          "@type": "Person",
+          "@id": "https://bettercallmithesh.vercel.app/#person",
+          "name": "Mithesh Priyan M",
+          "jobTitle": "Independent Creative Web Developer",
+          "url": "https://bettercallmithesh.vercel.app/",
+          "image": "https://bettercallmithesh.vercel.app/assets/portrait.jpg",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Bengaluru",
+            "addressRegion": "Karnataka",
+            "addressCountry": "IN"
+          },
+          "email": "m.mitheshpriyan11@gmail.com",
+          "telephone": "+917892494411"
+        },
+        {
+          "@type": "ProfessionalService",
+          "@id": "https://bettercallmithesh.vercel.app/#service",
+          "name": "Better Call Mithesh",
+          "url": "https://bettercallmithesh.vercel.app/",
+          "areaServed": ["Bengaluru", "Karnataka", "India"],
+          "telephone": "+917892494411",
+          "email": "m.mitheshpriyan11@gmail.com",
+          "priceRange": "₹8,000 - ₹39,000+"
+        }
+      ]
+    }
+  </script>
 </head>
 
-<body class="bg-[#101010] text-[#F5F3EE] antialiased selection:bg-[#FF4B26] selection:text-[#FFFFFF]">
+<body class="bg-[#f3efe7] text-[#11100e] antialiased selection:bg-[#FF4B26] selection:text-[#FFFFFF]">
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

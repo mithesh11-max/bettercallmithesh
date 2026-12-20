@@ -1,8 +1,7 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from 'framer-motion';
 import { ArrowUpRight, Lock } from 'lucide-react';
 import { CONTACT, PROJECTS, type ProjectItem } from '../data/portfolioData';
-import { EASE_OUT } from '../lib/motion';
 import { SectionLabel } from './SectionLabel';
 import { SplitReveal } from './SplitReveal';
 import { RevealImage } from './RevealImage';
@@ -149,15 +148,28 @@ const ProjectAction: React.FC<{ project: ProjectItem }> = ({ project }) => {
 
 const ProjectEntry: React.FC<{ project: ProjectItem }> = ({ project }) => {
   const prefersReducedMotion = useReducedMotion();
+  const entryRef = useRef<HTMLElement>(null);
   const presentation = PRESENTATION[project.id];
+
+  const { scrollYProgress } = useScroll({
+    target: entryRef,
+    offset: ['start end', 'center center'],
+  });
+  const cardLift = useTransform(scrollYProgress, [0, 1], [36, 0]);
+  const cardOpacity = useTransform(scrollYProgress, [0, 0.35, 1], [0.45, 1, 1]);
 
   return (
     <motion.article
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.06 }}
-      transition={{ duration: 0.9, ease: EASE_OUT }}
-      style={{ '--project-accent': project.accent } as React.CSSProperties}
+      ref={entryRef}
+      style={
+        prefersReducedMotion
+          ? ({ '--project-accent': project.accent } as MotionStyle)
+          : ({
+              '--project-accent': project.accent,
+              y: cardLift,
+              opacity: cardOpacity,
+            } as MotionStyle)
+      }
       className="group relative border-t border-paper/12 pt-6 sm:pt-8"
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-x-8">
@@ -240,9 +252,18 @@ const ProjectEntry: React.FC<{ project: ProjectItem }> = ({ project }) => {
 };
 
 export const Work: React.FC = () => {
+  const prefersReducedMotion = useReducedMotion();
+  const workRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: workRef,
+    offset: ['start end', 'end start'],
+  });
+  const headerSlide = useTransform(scrollYProgress, [0, 1], [-16, 18]);
+
   return (
     <section
       id="work"
+      ref={workRef}
       data-nav-theme="dark"
       aria-labelledby="work-heading"
       className="relative overflow-hidden bg-ink py-20 text-paper sm:py-32 lg:py-36"
@@ -268,8 +289,9 @@ export const Work: React.FC = () => {
 
         {/* Section opener */}
         <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
-          <h2
+          <motion.h2
             id="work-heading"
+            style={prefersReducedMotion ? undefined : { x: headerSlide }}
             className="font-display text-[clamp(2.2rem,7.8vw,7.8rem)] leading-[0.86] font-black tracking-[-0.055em] uppercase sm:leading-[0.82] lg:col-span-8"
           >
             <SplitReveal
@@ -278,16 +300,16 @@ export const Work: React.FC = () => {
               lineClassNames={['', 'md:pl-[9vw]']}
               stagger={0.07}
             />
-          </h2>
+          </motion.h2>
 
           <div className="lg:col-span-4 lg:pb-1">
             <p className="max-w-sm text-sm leading-[1.75] text-paper/65 sm:text-[15px]">
-              Eight platforms built for distinct industries — each shaped around the business behind
-              it, never a template. Every preview is a real capture of the shipped website.
+              Real websites shipped across clinics, academies, studios, luxury textiles,
+              architecture, and manufacturing. Click any card to visit the live site.
             </p>
             <p className="mt-4 inline-flex items-center gap-2 font-mono-meta text-[10px] tracking-[0.16em] text-paper/45 uppercase">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
-              (08) Featured projects
+              (08) Client platforms
             </p>
           </div>
         </div>

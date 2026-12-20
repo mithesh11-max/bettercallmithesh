@@ -11,15 +11,32 @@ import { Pricing } from './components/Pricing';
 import { AmexoSection } from './components/AmexoSection';
 import { AmexoLauncher } from './components/AmexoLauncher';
 import { Connect } from './components/Connect';
+import { PopularSearches } from './components/PopularSearches';
+import { ServiceLandingPage } from './components/ServiceLandingPage';
 import { Footer } from './components/Footer';
 import { Preloader } from './components/Preloader';
+import { SEO_PAGE_MAP } from './data/seoPages';
+import { applySeoHead } from './lib/seoHead';
+
+function normalizeSlug(pathname: string): string {
+  return pathname.replace(/^\/+|\/+$/g, '');
+}
 
 export const App: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
 
-  // Reduced-motion visitors skip the loader entirely and get instant content.
-  const [loaderVisible, setLoaderVisible] = useState(!prefersReducedMotion);
-  const [introDone, setIntroDone] = useState(Boolean(prefersReducedMotion));
+  const [pathname, setPathname] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+
+  const activeSlug = normalizeSlug(pathname);
+  const activeSeoPage = activeSlug ? SEO_PAGE_MAP[activeSlug] : undefined;
+  const isHomeRoute = !activeSeoPage;
+
+  // Skip preloader when reduced motion is preferred or when landing directly on an SEO service page.
+  const skipLoader = Boolean(prefersReducedMotion || !isHomeRoute);
+  const [loaderVisible, setLoaderVisible] = useState(!skipLoader);
+  const [introDone, setIntroDone] = useState(skipLoader);
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -27,6 +44,54 @@ export const App: React.FC = () => {
       setIntroDone(true);
     }
   }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    applySeoHead(activeSeoPage);
+  }, [activeSeoPage]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPathname(window.location.pathname);
+      setLoaderVisible(false);
+      setIntroDone(true);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = useCallback(
+    (target: string) => {
+      const [rawPath, hash] = target.split('#');
+      const nextPath = rawPath || '/';
+      const currentNorm = window.location.pathname.replace(/\/+$/, '') || '/';
+      const targetNorm = nextPath.replace(/\/+$/, '') || '/';
+
+      if (currentNorm !== targetNorm) {
+        window.history.pushState({}, '', hash ? `${targetNorm}#${hash}` : targetNorm);
+        setPathname(targetNorm);
+        setLoaderVisible(false);
+        setIntroDone(true);
+      }
+
+      if (hash) {
+        window.setTimeout(() => {
+          const el = document.getElementById(hash);
+          if (el) {
+            el.scrollIntoView({
+              behavior: prefersReducedMotion ? 'auto' : 'smooth',
+              block: 'start',
+            });
+          }
+        }, currentNorm !== targetNorm ? 80 : 0);
+      } else {
+        window.scrollTo({
+          top: 0,
+          behavior: currentNorm !== targetNorm || prefersReducedMotion ? 'auto' : 'smooth',
+        });
+      }
+    },
+    [prefersReducedMotion]
+  );
 
   const handlePreloaderReveal = useCallback(() => {
     setIntroDone(true);
@@ -46,25 +111,32 @@ export const App: React.FC = () => {
           Skip to content
         </a>
 
-        {loaderVisible && !prefersReducedMotion ? (
+        {loaderVisible && !skipLoader ? (
           <Preloader onReveal={handlePreloaderReveal} onComplete={handlePreloaderComplete} />
         ) : null}
 
         <CustomCursor />
-        <Navbar introDone={introDone} />
+        <Navbar introDone={introDone} onNavigate={navigate} />
 
         <main id="main-content" tabIndex={-1} className="outline-none">
-          <Hero introDone={introDone} />
-          <About />
-          <Work />
-          <Capabilities />
-          <Process />
-          <Pricing />
-          <AmexoSection />
-          <Connect />
+          {activeSeoPage ? (
+            <ServiceLandingPage page={activeSeoPage} onNavigate={navigate} />
+          ) : (
+            <>
+              <Hero introDone={introDone} />
+              <About />
+              <Work />
+              <Capabilities />
+              <Process />
+              <Pricing />
+              <AmexoSection />
+              <Connect />
+              <PopularSearches onNavigate={navigate} />
+            </>
+          )}
         </main>
 
-        <Footer />
+        <Footer onNavigate={navigate} />
         <AmexoLauncher ready={introDone} />
       </div>
     </MotionConfig>

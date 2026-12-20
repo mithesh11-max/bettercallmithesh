@@ -59,7 +59,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'RS Precision Shafts',
     industry: 'Industrial Manufacturing',
     description:
-      'Corporate website architecture and product catalogue for a precision engineering manufacturer — built to make heavy-industry capability feel credible at first glance.',
+      'Corporate website architecture and technical product catalogue engineered for precision manufacturing.',
     image: '/assets/work/01-rs-precision-shafts.jpg',
     imageAlt: 'RS Precision Shafts live website homepage showing precision engineered shafts for critical industries',
     liveUrl: 'https://www.rsprecisionshafts.in/',
@@ -75,7 +75,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Imitation Tattoo Studio',
     industry: 'Tattoo Art & Studio',
     description:
-      'An expressive, dark-themed digital home for a Bengaluru tattoo studio — art, artists, process and bookings held inside a confident editorial frame.',
+      'Expressive dark-themed studio showcase with artist portfolios and direct tattoo booking.',
     image: '/assets/work/03-imitation.jpg',
     imageAlt: 'Imitation Tattoo Studio live website homepage with oversized typography on a dark background',
     liveUrl: 'https://imitation1.netlify.app/',
@@ -91,7 +91,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'iSmile Dental Care',
     industry: 'Healthcare',
     description:
-      'A calm, patient-first website for a dental care and implant centre — specialised treatments, dentists and same-week appointment information in one clear experience.',
+      'Patient-first dental clinic site highlighting implants, treatments, and instant appointment booking.',
     image: '/assets/work/04-my-smile-care.jpg',
     imageAlt: 'iSmile Dental Care live website homepage with the headline Your smile. Your confidence. Our care.',
     liveUrl: 'https://mysmilecare1.netlify.app/',
@@ -107,7 +107,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'IN DESIGN Fabrics',
     industry: 'Luxury Textiles',
     description:
-      'A premium digital catalogue for designer fabrics, couture materials and bespoke bridal textiles — restrained styling that lets the product lead.',
+      'Editorial product showcase for couture silks, bridal textiles, and bespoke fabric collections.',
     image: '/assets/work/05-in-design-fabrics.jpg',
     imageAlt: 'IN DESIGN Fabrics website screenshot showing the Woven for Grandeur homepage over silk and embroidery',
     liveUrl: 'https://www.indesignfabrics.com/',
@@ -124,7 +124,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Home Studios',
     industry: 'Architecture & Construction',
     description:
-      'A digital platform showcasing real-size 1:1 scale 3D walkthrough experiences — letting clients walk through their future home before a single brick is laid.',
+      '1:1 scale 3D home walkthrough platform built for a Bengaluru architecture and construction studio.',
     image: '/assets/work/06-home-studios.jpg',
     imageAlt: 'Home Studios website homepage with large HOME STUDIOS typography over a dark architectural visual',
     liveUrl: 'https://homestudios.vercel.app/',
@@ -140,7 +140,7 @@ export const PROJECTS: ProjectItem[] = [
     title: "Chandni's Academy",
     industry: 'Education & Corporate Training',
     description:
-      'A communication, confidence and leadership coaching platform in HSR Layout, Bengaluru — presenting spoken English, public speaking and corporate training programmes.',
+      'Spoken English, confidence, and corporate leadership coaching platform in HSR Layout, Bengaluru.',
     image: '/assets/work/07-chandnis-academy.jpg',
     imageAlt: "Chandni's Academy live website homepage showing Learn Today. Lead Tomorrow. and Speak with confidence.",
     liveUrl: 'https://chandinisacademy.vercel.app/',
@@ -156,7 +156,7 @@ export const PROJECTS: ProjectItem[] = [
     title: "Liya's Animal & Bird Clinic",
     industry: 'Veterinary & Exotic Pet Care',
     description:
-      'A multi-page veterinary clinic platform in Kothanur, Bengaluru — presenting care for dogs, cats, birds and exotic pets with warm editorial clarity and direct booking.',
+      'Multi-page veterinary clinic site in Kothanur, Bengaluru for dogs, cats, birds, and exotic pets.',
     image: '/assets/work/08-liyas-vet-clinic.jpg',
     imageAlt: "Liya's Animal & Bird Clinic live website homepage showing little lives big love with golden retriever",
     liveUrl: 'https://liyasvetclinic.vercel.app/',
@@ -172,7 +172,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Nayak Associates',
     industry: 'Legal & Real Estate',
     description:
-      'A high-trust digital presence for a Bengaluru-based real estate consulting and property law practice — editorial structure, lead capture and clear advisory positioning.',
+      'High-trust advisory website for a Bengaluru real estate consulting and property law practice.',
     image: '/assets/work/02-nayak-associates.jpg',
     imageAlt: 'Nayak Associates website design showing the headline Your next address, properly mapped',
     displayDomain: 'PRIVATE BUILD · NO PUBLIC URL',
@@ -195,42 +195,42 @@ export const SERVICES: ServiceItem[] = [
     number: '01',
     title: 'Creative Web Design',
     description:
-      'Distinctive visual identities, art direction, layout systems and custom website experiences — designed around your business, not a template.',
+      'Custom visual direction, typography, and responsive layouts built around your brand.',
     deliverables: ['Art Direction', 'Typography Systems', 'Editorial Layouts'],
   },
   {
     number: '02',
     title: 'Frontend Development',
     description:
-      'Responsive, scalable and performance-focused frontend engineering — clean code that behaves impeccably on every screen.',
+      'Fast, scalable React, TypeScript, and modern web builds that work cleanly on every screen.',
     deliverables: ['React & TypeScript', 'Semantic HTML / CSS', 'Core Web Vitals'],
   },
   {
     number: '03',
     title: 'Interaction Design',
     description:
-      'Purposeful motion, micro-interactions and scroll choreography that guide attention and make an interface feel alive.',
+      'Scroll choreography, micro-interactions, and motion systems that make the interface feel alive.',
     deliverables: ['GSAP & Framer Motion', 'Scroll Choreography', 'Custom Cursors'],
   },
   {
     number: '04',
     title: 'E-commerce & Business Websites',
     description:
-      'Product catalogues, brand websites and business platforms structured to present clearly and convert confidently.',
+      'Product catalogues, service websites, and direct WhatsApp conversion flows built for real leads.',
     deliverables: ['Product Showcases', 'WhatsApp & Lead Flows', 'Brand Credibility'],
   },
   {
     number: '05',
     title: 'AI Integration',
     description:
-      'Conversational assistants, AI-powered experiences and intelligent website features built around your actual knowledge.',
+      'Custom AI assistants and intelligent site features backed by your verified business data.',
     deliverables: ['Custom AI Assistants', 'Serverless LLM Proxies', 'Knowledge Engines'],
   },
   {
     number: '06',
     title: 'Deployment & Optimization',
     description:
-      'Hosting, domain integration, SEO foundations, performance tuning and a clean launch handover.',
+      'Domain setup, technical SEO schema, speed optimisation, and clean production handover.',
     deliverables: ['Netlify / Vercel Edge', 'Technical SEO', 'Launch Handover'],
   },
 ];
@@ -246,29 +246,25 @@ export const PROCESS_STAGES: ProcessStage[] = [
   {
     number: '01',
     title: 'DISCOVER',
-    description:
-      'Understanding the business, goals, audience and requirements before a single pixel is placed.',
+    description: 'Scope your goals, audience, and key conversion pages in one direct call.',
     focus: 'Briefing & Strategy',
   },
   {
     number: '02',
     title: 'DESIGN',
-    description:
-      'Developing the creative direction, visual language, layouts and interactions that make the brand distinctive.',
+    description: 'Craft the visual language, layout hierarchy, and interactive motion direction.',
     focus: 'Art Direction & UI',
   },
   {
     number: '03',
     title: 'DEVELOP',
-    description:
-      'Building the website with responsive frontend architecture and refined, performant interactions.',
+    description: 'Build responsive React/TypeScript code with smooth desktop & mobile animations.',
     focus: 'Engineering & Motion',
   },
   {
     number: '04',
     title: 'LAUNCH',
-    description:
-      'Testing, optimising, deploying and handing over a complete website that is ready to grow.',
+    description: 'Test Core Web Vitals, wire SEO schema, connect domain, and ship live.',
     focus: 'QA, SEO & Go-Live',
   },
 ];

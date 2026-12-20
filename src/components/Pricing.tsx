@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { animate, motion, useInView, useReducedMotion } from 'framer-motion';
+import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { PRICING_PACKAGES, getWhatsAppPackageUrl } from '../data/portfolioData';
 import { EASE_OUT, riseUp, staggerContainer } from '../lib/motion';
@@ -54,9 +54,18 @@ const AnimatedPrice: React.FC<{ price: string; className?: string }> = ({
 /* ------------------------------------------------------------------ */
 
 export const Pricing: React.FC = () => {
+  const prefersReducedMotion = useReducedMotion();
+  const pricingRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: pricingRef,
+    offset: ['start end', 'end start'],
+  });
+  const headingDrift = useTransform(scrollYProgress, [0, 1], [-16, 18]);
+
   return (
     <section
       id="pricing"
+      ref={pricingRef}
       data-nav-theme="light"
       aria-labelledby="pricing-heading"
       className="relative overflow-hidden bg-paper py-20 text-ink sm:py-32 lg:py-36"
@@ -71,8 +80,9 @@ export const Pricing: React.FC = () => {
 
         {/* Opener */}
         <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
-          <h2
+          <motion.h2
             id="pricing-heading"
+            style={prefersReducedMotion ? undefined : { x: headingDrift }}
             className="font-display text-[clamp(2rem,7vw,7.2rem)] leading-[0.88] font-black tracking-[-0.055em] uppercase sm:leading-[0.84] lg:col-span-8"
           >
             <SplitReveal
@@ -81,14 +91,13 @@ export const Pricing: React.FC = () => {
               lineClassNames={['', 'md:pl-[9vw]']}
               stagger={0.06}
             />
-          </h2>
+          </motion.h2>
 
           <div className="lg:col-span-4 lg:pb-1">
             <p className="max-w-sm text-sm leading-[1.75] text-stone sm:text-[15px]">
-              Three ways to work together — each shaped around the business, quoted transparently,
-              and started with a direct WhatsApp conversation.
+              Transparent INR starting prices. Pick a setup to message directly on WhatsApp.
             </p>
-            <p className="mt-4 font-mono-meta text-[10px] tracking-[0.16em] text-stone uppercase">
+            <p className="mt-3 font-mono-meta text-[10px] tracking-[0.16em] text-stone uppercase">
               No retainers · No hidden fees
             </p>
           </div>

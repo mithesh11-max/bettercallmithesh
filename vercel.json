@@ -1,0 +1,35 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/website-development", "destination": "/website-development.html" },
+    { "source": "/website-design", "destination": "/website-design.html" },
+    { "source": "/business-websites", "destination": "/business-websites.html" },
+    { "source": "/landing-page-development", "destination": "/landing-page-development.html" },
+    { "source": "/ecommerce-website-development", "destination": "/ecommerce-website-development.html" },
+    { "source": "/website-redesign", "destination": "/website-redesign.html" },
+    { "source": "/ui-ux-design", "destination": "/ui-ux-design.html" },
+    { "source": "/website-animation", "destination": "/website-animation.html" },
+    { "source": "/seo-friendly-websites", "destination": "/seo-friendly-websites.html" },
+    { "source": "/freelance-web-developer-bangalore", "destination": "/freelance-web-developer-bangalore.html" },
+    {
+      "source": "/((?!assets/|api/|sitemap\\.xml|robots\\.txt).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

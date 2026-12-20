@@ -1,11 +1,10 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { EASE_OUT } from '../lib/motion';
 
 interface RevealImageProps {
   src: string;
   alt: string;
-  /** Aspect-ratio utility, e.g. `aspect-[16/10]`. */
   aspectClassName: string;
   className?: string;
   imageClassName?: string;
@@ -15,11 +14,9 @@ interface RevealImageProps {
 }
 
 /**
- * Cinematic image reveal: a clip-path curtain lifts from the bottom while the
- * image settles from a slight zoom. Parent `group` drives the gentle hover zoom.
- *
- * The in-view observer sits on the unclipped frame: an element clipped to zero
- * height never intersects, so observing the clipped layer itself would stall.
+ * Cinematic scroll-scrubbed image reveal:
+ * clip-path curtain lifts on entry while the image glides smoothly with scroll depth
+ * on both desktop and mobile viewports.
  */
 export const RevealImage: React.FC<RevealImageProps> = ({
   src,
@@ -32,6 +29,15 @@ export const RevealImage: React.FC<RevealImageProps> = ({
   amount = 0.06,
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: frameRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const innerY = useTransform(scrollYProgress, [0, 1], ['-4%', '4%']);
+  const frameScale = useTransform(scrollYProgress, [0, 0.45, 1], [0.96, 1, 0.985]);
 
   if (prefersReducedMotion) {
     return (
@@ -50,9 +56,11 @@ export const RevealImage: React.FC<RevealImageProps> = ({
 
   return (
     <motion.div
+      ref={frameRef}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, amount }}
+      style={{ scale: frameScale }}
       className={`relative overflow-hidden bg-ink-soft ${aspectClassName} ${className}`}
     >
       <motion.div
@@ -60,20 +68,21 @@ export const RevealImage: React.FC<RevealImageProps> = ({
           hidden: { clipPath: 'inset(0% 0% 100% 0%)' },
           show: {
             clipPath: 'inset(0% 0% 0% 0%)',
-            transition: { duration: 1.15, ease: EASE_OUT, delay },
+            transition: { duration: 1.05, ease: EASE_OUT, delay },
           },
         }}
         className="absolute inset-0"
       >
         <motion.div
           variants={{
-            hidden: { scale: 1.16 },
+            hidden: { scale: 1.14 },
             show: {
               scale: 1,
-              transition: { duration: 1.75, ease: EASE_OUT, delay },
+              transition: { duration: 1.55, ease: EASE_OUT, delay },
             },
           }}
-          className="h-full w-full"
+          style={{ y: innerY }}
+          className="h-[108%] w-full -mt-[4%]"
         >
           <img
             src={src}

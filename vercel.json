@@ -13,7 +13,7 @@
     { "source": "/seo-friendly-websites", "destination": "/seo-friendly-websites.html" },
     { "source": "/freelance-web-developer-bangalore", "destination": "/freelance-web-developer-bangalore.html" },
     {
-      "source": "/((?!assets/|api/|sitemap\\.xml|robots\\.txt).*)",
+      "source": "/((?!assets/|api/|sitemap\\.xml|robots\\.txt|google[a-z0-9]+\\.html).*)",
       "destination": "/index.html"
     }
   ],

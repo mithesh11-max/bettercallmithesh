@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useReducedMotion } from 'framer-motion';
 
 export const CustomCursor: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const [enabled, setEnabled] = useState(false);
+  const [portalHost, setPortalHost] = useState<HTMLDivElement | null>(null);
   const [cursorText, setCursorText] = useState<string>('');
   const [isPointer, setIsPointer] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
@@ -19,6 +21,41 @@ export const CustomCursor: React.FC = () => {
     setEnabled(true);
     document.documentElement.classList.add('custom-cursor-active');
     document.body.classList.add('custom-cursor-active');
+
+    // Dedicated portal host kept as the last child of <body> so our cursor always
+    // paints above late-mounted overlays/widgets that also use z-index: 2147483647.
+    const host = document.createElement('div');
+    host.setAttribute('data-custom-cursor-host', 'true');
+    host.style.cssText =
+      'position:fixed;inset:0;pointer-events:none;z-index:2147483647;overflow:visible;';
+    document.body.appendChild(host);
+    setPortalHost(host);
+
+    // Late <style> kept at the end of <head> so its high-specificity rules beat
+    // third-party widget stylesheets (like Noupe's .jficc) injected after our bundle.
+    const styleOverride = document.createElement('style');
+    styleOverride.setAttribute('data-custom-cursor-override', 'true');
+    styleOverride.textContent = `
+      html.custom-cursor-active,
+      html.custom-cursor-active *,
+      html.custom-cursor-active *::before,
+      html.custom-cursor-active *::after,
+      body.custom-cursor-active,
+      body.custom-cursor-active *,
+      [id^="JotformAgent-"],
+      [id^="JotformAgent-"] *,
+      .jficc,
+      .jficc *,
+      .embedded-agent-container,
+      .embedded-agent-container * {
+        cursor: none !important;
+      }
+      html.custom-cursor-active iframe,
+      body.custom-cursor-active iframe {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 64 64' fill='none'%3E%3Cpath d='M11.8 7.8C9.1 6.7 6.5 9.3 7.6 12L25.6 56.2C26.7 58.9 30.6 58.8 31.6 56.1L37.4 40.9C38.0 39.4 39.2 38.2 40.7 37.6L55.9 31.8C58.6 30.8 58.7 26.9 56.0 25.8L11.8 7.8Z' transform='translate(2.4,3.0)' fill='%23C7241A'/%3E%3Cpath d='M11.8 7.8C9.1 6.7 6.5 9.3 7.6 12L25.6 56.2C26.7 58.9 30.6 58.8 31.6 56.1L37.4 40.9C38.0 39.4 39.2 38.2 40.7 37.6L55.9 31.8C58.6 30.8 58.7 26.9 56.0 25.8L11.8 7.8Z' fill='%23FF4B26'/%3E%3C/svg%3E") 4 3, auto !important;
+      }
+    `;
+    document.head.appendChild(styleOverride);
 
     let mouseX = -100;
     let mouseY = -100;
@@ -41,18 +78,31 @@ export const CustomCursor: React.FC = () => {
       });
     };
 
-    injectShadowCursorStyle(document.body);
-    const shadowObserver = new MutationObserver(() => {
+    const ensureTopStacking = () => {
+      if (document.body.lastElementChild !== host) {
+        document.body.appendChild(host);
+      }
+      if (document.head.lastElementChild !== styleOverride) {
+        document.head.appendChild(styleOverride);
+      }
       injectShadowCursorStyle(document.body);
+    };
+
+    ensureTopStacking();
+    const domObserver = new MutationObserver(ensureTopStacking);
+    domObserver.observe(document.body, { childList: true, subtree: true });
+    const headObserver = new MutationObserver(() => {
+      if (document.head.lastElementChild !== styleOverride) {
+        document.head.appendChild(styleOverride);
+      }
     });
-    shadowObserver.observe(document.body, { childList: true, subtree: true });
+    headObserver.observe(document.head, { childList: true });
 
     const onMouseMove = (e: MouseEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
       if (insideIframe) {
         insideIframe = false;
-        // Snap immediately on return from a cross-origin iframe so there is no jump lag
         curX = mouseX;
         curY = mouseY;
         if (cursorRef.current) {
@@ -68,7 +118,7 @@ export const CustomCursor: React.FC = () => {
       if (target) {
         const textHost = target.closest('[data-cursor-text]') as HTMLElement | null;
         const pointerHost = target.closest(
-          'a, button, [role="button"], [data-cursor="pointer"], [id^="JotformAgent-"]'
+          'a, button, [role="button"], [data-cursor="pointer"], [id^="JotformAgent-"], .embedded-agent-container'
         );
         setCursorText(textHost?.getAttribute('data-cursor-text') || '');
         setIsPointer(Boolean(pointerHost || textHost));
@@ -121,7 +171,11 @@ export const CustomCursor: React.FC = () => {
     return () => {
       document.documentElement.classList.remove('custom-cursor-active');
       document.body.classList.remove('custom-cursor-active');
-      shadowObserver.disconnect();
+      domObserver.disconnect();
+      headObserver.disconnect();
+      styleOverride.remove();
+      host.remove();
+      setPortalHost(null);
       window.removeEventListener('mousemove', onMouseMove, { capture: true });
       window.removeEventListener('pointermove', onMouseMove, { capture: true });
       window.removeEventListener('mouseover', onMouseOver, { capture: true });
@@ -133,14 +187,14 @@ export const CustomCursor: React.FC = () => {
     };
   }, [prefersReducedMotion]);
 
-  if (!enabled) return null;
+  if (!enabled || !portalHost) return null;
 
-  return (
+  return createPortal(
     <div
       ref={cursorRef}
       aria-hidden="true"
       style={{ zIndex: 2147483647 }}
-      className={`pointer-events-none fixed left-0 top-0 z-[2147483647] transition-opacity duration-150 ${isVisible ? 'opacity-100' : 'opacity-0'
+      className={`pointer-events-none fixed left-0 top-0 ${isVisible ? 'opacity-100' : 'opacity-0'
         }`}
     >
       {/* Extruded Rounded Arrow Cursor */}
@@ -180,6 +234,7 @@ export const CustomCursor: React.FC = () => {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    portalHost
   );
 };

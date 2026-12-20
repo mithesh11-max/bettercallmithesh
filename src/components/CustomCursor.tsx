@@ -17,6 +17,7 @@ export const CustomCursor: React.FC = () => {
     if (!mq.matches) return;
 
     setEnabled(true);
+    document.documentElement.classList.add('custom-cursor-active');
     document.body.classList.add('custom-cursor-active');
 
     let mouseX = -100;
@@ -24,22 +25,62 @@ export const CustomCursor: React.FC = () => {
     let curX = -100;
     let curY = -100;
     let visible = false;
+    let insideIframe = false;
     let rafId = 0;
+
+    const injectShadowCursorStyle = (root: ParentNode) => {
+      root.querySelectorAll('*').forEach((node) => {
+        const sr = (node as HTMLElement).shadowRoot;
+        if (sr && !sr.querySelector('style[data-custom-cursor-hide]')) {
+          const styleEl = document.createElement('style');
+          styleEl.setAttribute('data-custom-cursor-hide', '1');
+          styleEl.textContent = '*, *::before, *::after { cursor: none !important; }';
+          sr.appendChild(styleEl);
+          injectShadowCursorStyle(sr);
+        }
+      });
+    };
+
+    injectShadowCursorStyle(document.body);
+    const shadowObserver = new MutationObserver(() => {
+      injectShadowCursorStyle(document.body);
+    });
+    shadowObserver.observe(document.body, { childList: true, subtree: true });
 
     const onMouseMove = (e: MouseEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
+      if (insideIframe) {
+        insideIframe = false;
+        // Snap immediately on return from a cross-origin iframe so there is no jump lag
+        curX = mouseX;
+        curY = mouseY;
+        if (cursorRef.current) {
+          cursorRef.current.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
+        }
+      }
       if (!visible) {
         visible = true;
         setIsVisible(true);
       }
 
-      const target = e.target as HTMLElement | null;
+      const target = e.target instanceof Element ? e.target : null;
       if (target) {
         const textHost = target.closest('[data-cursor-text]') as HTMLElement | null;
-        const pointerHost = target.closest('a, button, [data-cursor="pointer"]');
+        const pointerHost = target.closest(
+          'a, button, [role="button"], [data-cursor="pointer"], [id^="JotformAgent-"]'
+        );
         setCursorText(textHost?.getAttribute('data-cursor-text') || '');
         setIsPointer(Boolean(pointerHost || textHost));
+      }
+    };
+
+    const onMouseOver = (e: MouseEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.tagName === 'IFRAME') {
+        insideIframe = true;
+        visible = false;
+        setIsVisible(false);
       }
     };
 
@@ -50,8 +91,10 @@ export const CustomCursor: React.FC = () => {
       setIsVisible(false);
     };
     const onMouseEnter = () => {
-      visible = true;
-      setIsVisible(true);
+      if (!insideIframe) {
+        visible = true;
+        setIsVisible(true);
+      }
     };
 
     const tick = () => {
@@ -66,18 +109,24 @@ export const CustomCursor: React.FC = () => {
       rafId = requestAnimationFrame(tick);
     };
 
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
-    window.addEventListener('mousedown', onMouseDown, { passive: true });
-    window.addEventListener('mouseup', onMouseUp, { passive: true });
+    window.addEventListener('mousemove', onMouseMove, { capture: true, passive: true });
+    window.addEventListener('pointermove', onMouseMove, { capture: true, passive: true });
+    window.addEventListener('mouseover', onMouseOver, { capture: true, passive: true });
+    window.addEventListener('mousedown', onMouseDown, { capture: true, passive: true });
+    window.addEventListener('mouseup', onMouseUp, { capture: true, passive: true });
     document.addEventListener('mouseleave', onMouseLeave);
     document.addEventListener('mouseenter', onMouseEnter);
     rafId = requestAnimationFrame(tick);
 
     return () => {
+      document.documentElement.classList.remove('custom-cursor-active');
       document.body.classList.remove('custom-cursor-active');
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
+      shadowObserver.disconnect();
+      window.removeEventListener('mousemove', onMouseMove, { capture: true });
+      window.removeEventListener('pointermove', onMouseMove, { capture: true });
+      window.removeEventListener('mouseover', onMouseOver, { capture: true });
+      window.removeEventListener('mousedown', onMouseDown, { capture: true });
+      window.removeEventListener('mouseup', onMouseUp, { capture: true });
       document.removeEventListener('mouseleave', onMouseLeave);
       document.removeEventListener('mouseenter', onMouseEnter);
       cancelAnimationFrame(rafId);
@@ -90,7 +139,8 @@ export const CustomCursor: React.FC = () => {
     <div
       ref={cursorRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed left-0 top-0 z-[9999] transition-opacity duration-150 ${isVisible ? 'opacity-100' : 'opacity-0'
+      style={{ zIndex: 2147483647 }}
+      className={`pointer-events-none fixed left-0 top-0 z-[2147483647] transition-opacity duration-150 ${isVisible ? 'opacity-100' : 'opacity-0'
         }`}
     >
       {/* Extruded Rounded Arrow Cursor */}

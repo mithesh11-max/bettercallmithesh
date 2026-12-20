@@ -226,15 +226,22 @@
 /* ------------------------------------------------------------------ */
 
 @media (hover: hover) and (pointer: fine) {
+  html.custom-cursor-active,
+  html.custom-cursor-active *,
+  html.custom-cursor-active *::before,
+  html.custom-cursor-active *::after,
   body.custom-cursor-active,
-  body.custom-cursor-active a,
-  body.custom-cursor-active button,
-  body.custom-cursor-active [role="button"] {
+  body.custom-cursor-active *,
+  [id^="JotformAgent-"],
+  [id^="JotformAgent-"] * {
     cursor: none !important;
   }
-  body.custom-cursor-active input,
-  body.custom-cursor-active textarea {
-    cursor: text !important;
+
+  /* Cross-origin iframes (such as the embedded chat box) cannot track parent mousemove;
+     provide the matching orange SVG cursor directly as a native cursor fallback. */
+  html.custom-cursor-active iframe,
+  body.custom-cursor-active iframe {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 64 64' fill='none'%3E%3Cpath d='M11.8 7.8C9.1 6.7 6.5 9.3 7.6 12L25.6 56.2C26.7 58.9 30.6 58.8 31.6 56.1L37.4 40.9C38.0 39.4 39.2 38.2 40.7 37.6L55.9 31.8C58.6 30.8 58.7 26.9 56.0 25.8L11.8 7.8Z' transform='translate(2.4,3.0)' fill='%23C7241A'/%3E%3Cpath d='M11.8 7.8C9.1 6.7 6.5 9.3 7.6 12L25.6 56.2C26.7 58.9 30.6 58.8 31.6 56.1L37.4 40.9C38.0 39.4 39.2 38.2 40.7 37.6L55.9 31.8C58.6 30.8 58.7 26.9 56.0 25.8L11.8 7.8Z' fill='%23FF4B26'/%3E%3C/svg%3E") 4 3, auto !important;
   }
 }
 

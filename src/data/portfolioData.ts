@@ -59,14 +59,14 @@ export const PROJECTS: ProjectItem[] = [
     industry: 'Sustainable Crafts & Construction',
     description:
       'Editorial brand and product experience for bamboo furniture, handicrafts, interiors, and sustainable structures in Trichy and Bangalore.',
-    image: '/assets/work/09-bamboo-brook.webp',
-    imageAlt: 'Bamboo Brook 3D green bamboo bundle artwork representing sustainable furniture, craft and construction',
+    image: '/assets/work/09-bamboo-brook.jpg',
+    imageAlt: 'Bamboo Brook live website homepage showing the Bamboo Brook logo and Crafted from eco-friendly steel over dark green backdrop',
     liveUrl: 'https://bamboobrook.vercel.app/',
     displayDomain: 'bamboobrook.vercel.app',
     statusLabel: 'LIVE WEBSITE',
     tags: ['Smooth Scroll', 'Brand Storytelling', 'Product Showcase'],
     accent: '#7FD858',
-    aspect: 'aspect-[16/9]',
+    aspect: 'aspect-[16/9] sm:aspect-[21/10]',
   },
   {
     id: 'in-design-fabrics',

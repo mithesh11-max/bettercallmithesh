@@ -20,42 +20,18 @@ const PRESENTATION: Record<
     titleColor?: boolean;
   }
 > = {
-  'rs-precision-shafts': {
+  'bamboo-brook': {
     titleClass:
-      'font-display text-[clamp(1.75rem,4.5vw,4.5rem)] leading-[0.92] font-black uppercase tracking-[-0.045em] sm:leading-[0.88]',
+      'font-serif text-[clamp(2rem,5.2vw,5.2rem)] leading-[0.94] font-normal italic tracking-[-0.025em] sm:leading-[0.9]',
     imageCols: 'lg:col-span-8 lg:col-start-1 lg:order-1',
     bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-10',
-  },
-  'imitation-tattoo-studio': {
-    titleClass:
-      'font-serif text-[clamp(1.9rem,5vw,5rem)] leading-[0.94] font-normal italic tracking-[-0.025em] sm:leading-[0.9]',
-    imageCols: 'lg:col-span-7 lg:col-start-6 lg:order-2',
-    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-6',
-  },
-  'ismile-dental-care': {
-    titleClass:
-      'font-display text-[clamp(1.75rem,4.2vw,4.2rem)] leading-[0.94] font-bold uppercase tracking-[-0.03em] sm:leading-[0.92]',
-    imageCols: 'lg:col-span-7 lg:col-start-1 lg:order-1',
-    bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-12',
   },
   'in-design-fabrics': {
     titleClass:
       'font-display text-[clamp(1.75rem,4.4vw,4.4rem)] leading-[0.9] font-black uppercase tracking-[-0.04em] sm:leading-[0.86]',
-    imageCols: 'lg:col-span-8 lg:col-start-5 lg:order-2',
-    bodyCols: 'lg:col-span-4 lg:col-start-1 lg:order-1 lg:pt-8',
-    titleColor: true,
-  },
-  'home-studios': {
-    titleClass:
-      'font-display text-[clamp(1.85rem,5vw,5rem)] leading-[0.9] font-black uppercase tracking-[-0.055em] sm:leading-[0.86]',
-    imageCols: 'lg:col-span-7 lg:col-start-1 lg:order-1',
-    bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-14',
-  },
-  'chandnis-academy': {
-    titleClass:
-      'font-serif text-[clamp(1.85rem,4.7vw,4.7rem)] leading-[0.94] font-normal tracking-[-0.02em] sm:leading-[0.9]',
     imageCols: 'lg:col-span-7 lg:col-start-6 lg:order-2',
-    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-10',
+    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-8',
+    titleColor: true,
   },
   'liyas-vet-clinic': {
     titleClass:
@@ -63,17 +39,41 @@ const PRESENTATION: Record<
     imageCols: 'lg:col-span-7 lg:col-start-1 lg:order-1',
     bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-12',
   },
-  'bamboo-brook': {
+  'imitation-tattoo-studio': {
     titleClass:
-      'font-serif text-[clamp(1.9rem,4.9vw,4.9rem)] leading-[0.94] font-normal italic tracking-[-0.025em] sm:leading-[0.9]',
+      'font-serif text-[clamp(1.9rem,5vw,5rem)] leading-[0.94] font-normal italic tracking-[-0.025em] sm:leading-[0.9]',
     imageCols: 'lg:col-span-7 lg:col-start-6 lg:order-2',
-    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-10',
+    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-6',
+  },
+  'chandnis-academy': {
+    titleClass:
+      'font-display text-[clamp(1.8rem,4.5vw,4.5rem)] leading-[0.92] font-black uppercase tracking-[-0.04em] sm:leading-[0.88]',
+    imageCols: 'lg:col-span-8 lg:col-start-1 lg:order-1',
+    bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-10',
+  },
+  'ismile-dental-care': {
+    titleClass:
+      'font-serif text-[clamp(1.85rem,4.7vw,4.7rem)] leading-[0.94] font-normal tracking-[-0.02em] sm:leading-[0.9]',
+    imageCols: 'lg:col-span-7 lg:col-start-6 lg:order-2',
+    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-12',
+  },
+  'rs-precision-shafts': {
+    titleClass:
+      'font-display text-[clamp(1.75rem,4.5vw,4.5rem)] leading-[0.92] font-black uppercase tracking-[-0.045em] sm:leading-[0.88]',
+    imageCols: 'lg:col-span-8 lg:col-start-1 lg:order-1',
+    bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-10',
+  },
+  'home-studios': {
+    titleClass:
+      'font-display text-[clamp(1.85rem,5vw,5rem)] leading-[0.9] font-black uppercase tracking-[-0.055em] sm:leading-[0.86]',
+    imageCols: 'lg:col-span-7 lg:col-start-6 lg:order-2',
+    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-12',
   },
   'nayak-associates': {
     titleClass:
       'font-display text-[clamp(1.65rem,3.6vw,3.6rem)] leading-[0.96] font-medium uppercase tracking-[0.005em] sm:leading-[0.95]',
-    imageCols: 'lg:col-span-6 lg:col-start-1 lg:order-1',
-    bodyCols: 'lg:col-span-5 lg:col-start-8 lg:order-2 lg:pt-6',
+    imageCols: 'lg:col-span-7 lg:col-start-1 lg:order-1',
+    bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-10',
   },
 };
 

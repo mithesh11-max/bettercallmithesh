@@ -63,11 +63,17 @@ const PRESENTATION: Record<
     imageCols: 'lg:col-span-7 lg:col-start-1 lg:order-1',
     bodyCols: 'lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-12',
   },
+  'bamboo-brook': {
+    titleClass:
+      'font-serif text-[clamp(1.9rem,4.8vw,4.8rem)] leading-[0.94] font-normal italic tracking-[-0.02em] sm:leading-[0.9]',
+    imageCols: 'lg:col-span-8 lg:col-start-5 lg:order-2',
+    bodyCols: 'lg:col-span-4 lg:col-start-1 lg:order-1 lg:pt-10',
+  },
   'nayak-associates': {
     titleClass:
       'font-display text-[clamp(1.65rem,3.6vw,3.6rem)] leading-[0.96] font-medium uppercase tracking-[0.005em] sm:leading-[0.95]',
-    imageCols: 'lg:col-span-6 lg:col-start-7 lg:order-2',
-    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pt-6',
+    imageCols: 'lg:col-span-6 lg:col-start-1 lg:order-1',
+    bodyCols: 'lg:col-span-5 lg:col-start-8 lg:order-2 lg:pt-6',
   },
 };
 
@@ -283,7 +289,7 @@ export const Work: React.FC = () => {
         <SectionLabel
           index="02"
           title="Selected Work"
-          meta="Eight client platforms · 2024 — 2026"
+          meta="Nine client platforms · 2024 — 2026"
           tone="dark"
         />
 
@@ -309,7 +315,7 @@ export const Work: React.FC = () => {
             </p>
             <p className="mt-4 inline-flex items-center gap-2 font-mono-meta text-[10px] tracking-[0.16em] text-paper/45 uppercase">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
-              (08) Client platforms
+              (09) Client platforms
             </p>
           </div>
         </div>
@@ -323,7 +329,7 @@ export const Work: React.FC = () => {
 
         {/* Closing index note */}
         <div className="mt-20 flex flex-col gap-4 border-t border-paper/12 pt-6 font-mono-meta text-[10px] tracking-[0.16em] text-paper/45 uppercase sm:flex-row sm:items-center sm:justify-between">
-          <span>End of selected index — 08 / 08</span>
+          <span>End of selected index — 09 / 09</span>
           <a
             href={CONTACT.whatsappGeneral}
             target="_blank"

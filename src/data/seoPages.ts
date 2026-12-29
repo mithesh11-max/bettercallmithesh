@@ -270,7 +270,7 @@ export const SEO_PAGES: SeoPageData[] = [
         ],
       },
     ],
-    projectIds: ['home-studios', 'imitation-tattoo-studio'],
+    projectIds: ['bamboo-brook', 'home-studios', 'imitation-tattoo-studio'],
     faqs: [
       {
         question: 'How fast can you deliver a landing page?',
@@ -479,7 +479,7 @@ export const SEO_PAGES: SeoPageData[] = [
         ],
       },
     ],
-    projectIds: ['home-studios', 'imitation-tattoo-studio'],
+    projectIds: ['bamboo-brook', 'home-studios', 'imitation-tattoo-studio'],
     faqs: [
       {
         question: 'Do scroll animations slow down the website on phones?',
@@ -569,7 +569,7 @@ export const SEO_PAGES: SeoPageData[] = [
     sections: [
       {
         h2: 'Local Bengaluru insight, international craft',
-        intro: 'Eight real client platforms built for ambitious businesses in Bengaluru and beyond.',
+        intro: 'Nine real client platforms built for ambitious businesses in Bengaluru and beyond.',
         points: [
           {
             h3: 'Direct Builder, Zero Agency Markup',
@@ -584,7 +584,7 @@ export const SEO_PAGES: SeoPageData[] = [
         ],
       },
     ],
-    projectIds: ['home-studios', 'chandnis-academy', 'liyas-vet-clinic', 'imitation-tattoo-studio'],
+    projectIds: ['bamboo-brook', 'home-studios', 'chandnis-academy', 'liyas-vet-clinic'],
     faqs: [
       {
         question: 'Where in Bengaluru are you based and do you work remotely?',

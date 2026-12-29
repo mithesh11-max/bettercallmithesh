@@ -166,8 +166,24 @@ export const PROJECTS: ProjectItem[] = [
     aspect: 'aspect-[16/10] sm:aspect-[21/10]',
   },
   {
-    id: 'nayak-associates',
+    id: 'bamboo-brook',
     index: '08',
+    title: 'Bamboo Brook',
+    industry: 'Bamboo Furniture & Construction',
+    description:
+      'Scroll-driven storytelling platform with custom film sequences for handcrafted bamboo furniture, interiors, and construction.',
+    image: '/assets/work/09-bamboo-brook.webp',
+    imageAlt: 'Bamboo Brook live website hero poster showing tied green bamboo poles in a misty forest grove',
+    liveUrl: 'https://bamboobrook.vercel.app/',
+    displayDomain: 'bamboobrook.vercel.app',
+    statusLabel: 'LIVE WEBSITE',
+    tags: ['Scroll Film Experience', 'Brand Storytelling', 'Interiors & Craft'],
+    accent: '#6FCF62',
+    aspect: 'aspect-[16/10] sm:aspect-[21/10]',
+  },
+  {
+    id: 'nayak-associates',
+    index: '09',
     title: 'Nayak Associates',
     industry: 'Legal & Real Estate',
     description:

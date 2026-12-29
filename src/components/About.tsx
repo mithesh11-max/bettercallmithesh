@@ -10,7 +10,7 @@ const INFO_ROWS = [
   { label: 'ROLE', value: 'CREATIVE WEB DEVELOPER' },
   { label: 'LOCATION', value: 'BENGALURU, INDIA' },
   { label: 'APPROACH', value: 'DESIGN × DEVELOPMENT × TECHNOLOGY' },
-  { label: 'EXPERIENCE', value: '8 PRODUCTION CLIENT PLATFORMS' },
+  { label: 'EXPERIENCE', value: '9 PRODUCTION CLIENT PLATFORMS' },
 ];
 
 export const About: React.FC = () => {
@@ -76,8 +76,8 @@ export const About: React.FC = () => {
               >
                 I&apos;m Mithesh Priyan M — a Bengaluru developer who handles creative direction,
                 React &amp; TypeScript engineering, and motion under one roof. No agency layers:
-                8 client platforms shipped from scratch across clinics, academies, luxury retail,
-                manufacturing, and architecture.
+                9 client platforms shipped from scratch across clinics, academies, luxury retail,
+                manufacturing, bamboo craft, and architecture.
               </motion.p>
             </div>
 

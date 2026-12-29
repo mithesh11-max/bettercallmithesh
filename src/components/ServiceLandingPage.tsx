@@ -210,7 +210,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
               data-cursor="pointer"
               className="inline-flex items-center gap-1.5 font-mono-meta text-[10px] tracking-[0.14em] text-paper/75 uppercase hover:text-accent"
             >
-              <span>View all 8 projects</span>
+              <span>View all 9 projects</span>
               <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
             </a>
           </div>

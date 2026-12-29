@@ -2,9 +2,9 @@ import { CONTACT } from '../data/portfolioData';
 import { SITE_URL, type SeoPageData } from '../data/seoPages';
 
 export const HOME_META = {
-  title: 'Mithesh Priyan M — Freelance Creative Web Developer in Bengaluru',
+  title: 'Better Call Mithesh | Websites That Make Businesses Stand Out',
   description:
-    'Independent creative web developer in Bengaluru, India. Custom websites, interactive UI/UX, e-commerce, and AI experiences starting at ₹8,000+.',
+    'Mithesh builds premium, modern and high-performance websites that help businesses establish a powerful digital presence.',
   canonical: `${SITE_URL}/`,
 };
 
@@ -47,9 +47,12 @@ export function buildHomeJsonLd() {
       {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
-        name: 'Better Call Mithesh — Mithesh Priyan M',
+        name: 'Better Call Mithesh',
+        alternateName: ['bettercallmithesh', 'Mithesh Priyan M'],
         url: `${SITE_URL}/`,
+        inLanguage: 'en',
         description: HOME_META.description,
+        publisher: { '@id': `${SITE_URL}/#person` },
       },
       {
         '@type': 'Person',
@@ -96,6 +99,14 @@ export function buildSeoPageJsonLd(page: SeoPageData) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        name: 'Better Call Mithesh',
+        alternateName: ['bettercallmithesh', 'Mithesh Priyan M'],
+        url: `${SITE_URL}/`,
+        inLanguage: 'en',
+      },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -146,14 +157,22 @@ export function applySeoHead(page?: SeoPageData): void {
   setCanonical(canonical);
 
   setMetaTag('property', 'og:type', 'website');
+  setMetaTag('property', 'og:locale', 'en_IN');
+  setMetaTag('property', 'og:site_name', 'Better Call Mithesh');
   setMetaTag('property', 'og:title', title);
   setMetaTag('property', 'og:description', description);
   setMetaTag('property', 'og:url', canonical);
-  setMetaTag('property', 'og:image', `${SITE_URL}/assets/portrait.jpg`);
+  setMetaTag('property', 'og:image', `${SITE_URL}/assets/og-image.png`);
+  setMetaTag('property', 'og:image:type', 'image/png');
+  setMetaTag('property', 'og:image:width', '1200');
+  setMetaTag('property', 'og:image:height', '630');
+  setMetaTag('property', 'og:image:alt', 'Better Call Mithesh | Websites That Make Businesses Stand Out');
 
   setMetaTag('name', 'twitter:card', 'summary_large_image');
   setMetaTag('name', 'twitter:title', title);
   setMetaTag('name', 'twitter:description', description);
+  setMetaTag('name', 'twitter:image', `${SITE_URL}/assets/og-image.png`);
+  setMetaTag('name', 'twitter:image:alt', 'Better Call Mithesh | Websites That Make Businesses Stand Out');
 
   setRouteJsonLd(page ? buildSeoPageJsonLd(page) : buildHomeJsonLd());
 }

@@ -548,7 +548,7 @@ export const SEO_PAGES: SeoPageData[] = [
   {
     slug: 'freelance-web-developer-bangalore',
     route: '/freelance-web-developer-bangalore',
-    title: 'Freelance Web Developer in Bangalore | Mithesh Priyan M',
+    title: 'Freelance Web Developer in Bangalore | Better Call Mithesh',
     metaDescription:
       'Hire an independent freelance web developer and designer in Bengaluru, India. Direct collaboration, agency-level craft, transparent pricing from ₹8,000+.',
     breadcrumbLabel: 'Bengaluru Developer',

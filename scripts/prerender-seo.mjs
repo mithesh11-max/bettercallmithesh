@@ -50,6 +50,14 @@ for (const page of pages) {
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        name: 'Better Call Mithesh',
+        alternateName: ['bettercallmithesh', 'Mithesh Priyan M'],
+        url: `${SITE_URL}/`,
+        inLanguage: 'en',
+      },
+      {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },

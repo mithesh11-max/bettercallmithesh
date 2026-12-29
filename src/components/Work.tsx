@@ -65,9 +65,9 @@ const PRESENTATION: Record<
   },
   'bamboo-brook': {
     titleClass:
-      'font-serif text-[clamp(1.9rem,4.8vw,4.8rem)] leading-[0.94] font-normal italic tracking-[-0.02em] sm:leading-[0.9]',
-    imageCols: 'lg:col-span-8 lg:col-start-5 lg:order-2',
-    bodyCols: 'lg:col-span-4 lg:col-start-1 lg:order-1 lg:pt-10',
+      'font-serif text-[clamp(1.9rem,4.9vw,4.9rem)] leading-[0.94] font-normal italic tracking-[-0.025em] sm:leading-[0.9]',
+    imageCols: 'lg:col-span-7 lg:col-start-6 lg:order-2',
+    bodyCols: 'lg:col-span-5 lg:col-start-1 lg:order-1 lg:pr-4 lg:pt-10',
   },
   'nayak-associates': {
     titleClass:

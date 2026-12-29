@@ -322,7 +322,7 @@ export const SEO_PAGES: SeoPageData[] = [
         ],
       },
     ],
-    projectIds: ['in-design-fabrics', 'rs-precision-shafts'],
+    projectIds: ['in-design-fabrics', 'bamboo-brook', 'rs-precision-shafts'],
     faqs: [
       {
         question: 'Can you build a product catalogue with WhatsApp ordering?',

@@ -77,7 +77,7 @@ export const About: React.FC = () => {
                 I&apos;m Mithesh Priyan M — a Bengaluru developer who handles creative direction,
                 React &amp; TypeScript engineering, and motion under one roof. No agency layers:
                 9 client platforms shipped from scratch across clinics, academies, luxury retail,
-                manufacturing, bamboo craft, and architecture.
+                sustainable crafts, manufacturing, and architecture.
               </motion.p>
             </div>
 

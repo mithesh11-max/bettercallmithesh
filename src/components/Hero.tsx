@@ -146,7 +146,7 @@ export const Hero: React.FC<HeroProps> = ({ introDone }) => {
               Custom websites, sharp UI, and high-impact motion — engineered for brands ready to stand out.
             </p>
             <p className="font-mono-meta text-[11px] tracking-[0.08em] text-stone uppercase">
-              8 live platforms shipped · Bengaluru, India · Starting ₹8,000+
+              9 client platforms shipped · Bengaluru, India · Starting ₹8,000+
             </p>
           </motion.div>
 
